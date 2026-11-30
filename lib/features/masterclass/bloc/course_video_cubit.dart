@@ -12,6 +12,7 @@ import '../../../core/video/video_source.dart';
 import '../../../core/video/video_watch_tracker.dart';
 import '../data/masterclass_models.dart';
 
+
 sealed class CourseVideoState {
   const CourseVideoState();
 }
@@ -55,7 +56,7 @@ final class CourseVideoCubit extends Cubit<CourseVideoState> {
         super(const CourseVideoLoading());
 
   static const Duration _saveInterval = Duration(seconds: 5);
-  static const double _completionThreshold = 0.95;
+  static const double _completionThreshold = 0.98;
 
   final CourseVideo _video;
   final VideoProgressStore _progressStore;

@@ -12,9 +12,50 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/library_bloc.dart';
 import '../domain/library_video.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
-class LibraryScreen extends StatelessWidget {
-  const LibraryScreen({super.key});
+/// Marks the doctor card in the list of entries (video indexes are 0 or more).
+const int _doctorEntry = -1;
+
+class LibraryScreen extends StatefulWidget {
+  /// [focusRequest] changes every time Home's "Ask Dimple" box is tapped; a
+  /// non-empty new value puts the cursor in the search box and opens the keyboard.
+  const LibraryScreen({super.key, this.focusRequest = ''});
+
+  final String focusRequest;
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  final FocusNode _searchFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusIfRequested();
+  }
+
+  @override
+  void didUpdateWidget(covariant LibraryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusRequest != widget.focusRequest) _focusIfRequested();
+  }
+
+  void _focusIfRequested() {
+    if (widget.focusRequest.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchFocus.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +68,7 @@ class LibraryScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextField(
+              focusNode: _searchFocus,
               textInputAction: TextInputAction.search,
               autocorrect: false,
               onChanged: (value) => context
@@ -145,6 +187,19 @@ class _LibraryResultsState extends State<_LibraryResults> {
       );
     }
 
+    // List order: video indexes; _doctorEntry marks the doctor card. The card
+    // comes after the 6th video (at the end when there are fewer), and again at
+    // the bottom when more than 15 videos are loaded.
+    final count = widget.videos.length;
+    final entries = <int>[
+      for (var i = 0; i < count; i++) ...[
+        i,
+        if (i == 5) _doctorEntry,
+      ],
+      if (count < 6) _doctorEntry,
+      if (count > 15) _doctorEntry,
+    ];
+
     return Column(
       children: [
         AnimatedSwitcher(
@@ -178,18 +233,22 @@ class _LibraryResultsState extends State<_LibraryResults> {
             },
             child: ListView.separated(
               controller: _scrollController,
-              itemCount: widget.videos.length + (widget.isLoadingMore ? 1 : 0),
+              itemCount: entries.length + (widget.isLoadingMore ? 1 : 0),
               separatorBuilder: (_, __) =>
                   const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                if (index == widget.videos.length) {
+              itemBuilder: (context, listIndex) {
+                if (listIndex == entries.length) {
                   return _LoadMoreStatus(
                     label: l10n.libraryLoadingMore,
                   );
                 }
-
+                final entry = entries[listIndex];
+                if (entry == _doctorEntry) {
+                  return const _DoctorSection();
+                }
+                final index = entry;
                 final video = widget.videos[index];
-                return Card(
+                return PranaCard(
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () => context.pushNamed(
@@ -218,13 +277,13 @@ class _LibraryResultsState extends State<_LibraryResults> {
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
                                   style:
-                                      Theme.of(context).textTheme.titleSmall,
+                                      cardThemeOf(context).textTheme.titleSmall,
                                 ),
                                 const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   video.durationLabel,
                                   style:
-                                      Theme.of(context).textTheme.bodySmall,
+                                      cardThemeOf(context).textTheme.bodySmall,
                                 ),
                                 if (video.description.isNotEmpty) ...[
                                   const SizedBox(height: AppSpacing.xs),
@@ -233,7 +292,7 @@ class _LibraryResultsState extends State<_LibraryResults> {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                        cardThemeOf(context).textTheme.bodySmall,
                                   ),
                                 ],
                               ],
@@ -440,6 +499,63 @@ class _Thumbnail extends StatelessWidget {
     return ColoredBox(
       color: Theme.of(context).colorScheme.primaryContainer,
       child: const Icon(Icons.play_arrow),
+    );
+  }
+}
+
+/// "Talk to a Prana doctor" card, shown to everyone between the videos.
+class _DoctorSection extends StatelessWidget {
+  const _DoctorSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PranaCard(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.remediesTalkDoctor,
+                          style: cardThemeOf(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          l10n.remediesTalkDoctorSub,
+                          style: cardThemeOf(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                    ),
+                    onPressed: () => context.goNamed(RouteNames.consult),
+                    child: Text(l10n.remediesBook),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -9,9 +9,16 @@ import 'prana_logo.dart';
 /// The widget fills the space it is given; wrap it in a [SizedBox] / [AspectRatio]
 /// and a [ClipRRect] for the size and the corners.
 class PranaPicture extends StatelessWidget {
-  const PranaPicture({required this.imageUrl, super.key});
+  const PranaPicture({
+    required this.imageUrl,
+    super.key,
+    this.fit = BoxFit.cover,
+  });
 
   final String? imageUrl;
+
+  /// cover (fills and crops, default) or contain (shows the whole picture).
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +28,7 @@ class PranaPicture extends StatelessWidget {
     }
     return Image.network(
       url,
-      fit: BoxFit.cover,
+      fit: fit,
       width: double.infinity,
       height: double.infinity,
       errorBuilder: (_, __, ___) => const PranaPicturePlaceholder(),

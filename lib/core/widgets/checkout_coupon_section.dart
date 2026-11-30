@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../checkout/checkout_models.dart';
 import '../localization/app_localizations_x.dart';
 import '../theme/app_spacing.dart';
+import 'prana_card.dart';
+import '../theme/card_scope.dart';
 
 /// Coupon entry for a checkout. The screen decides WHEN to show it; this widget
 /// shows the input with Apply, a wrong code with its error (and a bin to clear
@@ -98,11 +100,11 @@ class _AppliedCoupon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final text = coupon.description.isEmpty
         ? coupon.code
         : '${coupon.code} · ${coupon.description}';
-    return Card(
+    return PranaCard(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -111,7 +113,7 @@ class _AppliedCoupon extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.sell_outlined, color: theme.colorScheme.primary),
+            Icon(Icons.sell_outlined, color: cardAccent(context)),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(

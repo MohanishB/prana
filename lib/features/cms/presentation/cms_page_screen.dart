@@ -13,6 +13,7 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/cms_page_cubit.dart';
 import '../data/cms_models.dart';
+import '../../../core/widgets/prana_card.dart';
 
 /// Account -> Contact support / Terms & privacy: the heading and text written in the
 /// admin; the Contact support page also shows the contact buttons and social links.
@@ -97,7 +98,7 @@ class _PageBody extends StatelessWidget {
           HtmlContent(page.contentHtml),
         if (contact != null && !contact.isEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          Card(
+          PranaCard(
             margin: EdgeInsets.zero,
             child: Column(
               children: [

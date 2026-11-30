@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @library.
   ///
   /// In en, this message translates to:
-  /// **'Library'**
+  /// **'Remedies'**
   String get library;
 
   /// No description provided for @account.
@@ -1648,6 +1648,12 @@ abstract class AppLocalizations {
   /// **'Available to book'**
   String get availableToBook;
 
+  /// No description provided for @yourMasterclasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Your masterclasses'**
+  String get yourMasterclasses;
+
   /// No description provided for @nothingToBook.
   ///
   /// In en, this message translates to:
@@ -2134,17 +2140,29 @@ abstract class AppLocalizations {
   /// **'Start the quiz'**
   String get prakritiStart;
 
-  /// No description provided for @prakritiResume.
+  /// No description provided for @prakritiLeaveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Continue where you stopped'**
-  String get prakritiResume;
+  /// **'Leave the quiz?'**
+  String get prakritiLeaveTitle;
 
-  /// No description provided for @prakritiStartOver.
+  /// No description provided for @prakritiLeaveBody.
   ///
   /// In en, this message translates to:
-  /// **'Start over'**
-  String get prakritiStartOver;
+  /// **'Your quiz progress so far will be lost.'**
+  String get prakritiLeaveBody;
+
+  /// No description provided for @prakritiLeaveStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get prakritiLeaveStay;
+
+  /// No description provided for @prakritiLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get prakritiLeaveConfirm;
 
   /// No description provided for @prakritiProgress.
   ///
@@ -2308,6 +2326,72 @@ abstract class AppLocalizations {
   /// **'Tap Start Day 1 when you are ready.'**
   String get programNotStartedHint;
 
+  /// No description provided for @programPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get programPaused;
+
+  /// No description provided for @pauseProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause program'**
+  String get pauseProgram;
+
+  /// No description provided for @pauseConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause your program?'**
+  String get pauseConfirmTitle;
+
+  /// No description provided for @pauseConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stops where it is. The day that is open keeps its remaining time, and the next days move forward by the time you are paused. You can resume whenever you like.'**
+  String get pauseConfirmBody;
+
+  /// No description provided for @programPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your program is paused'**
+  String get programPausedTitle;
+
+  /// No description provided for @programPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos, Mark day as done and reviews are on hold. Your notes stay open.'**
+  String get programPausedBody;
+
+  /// No description provided for @programPausedDayLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} has {time} left when you resume.'**
+  String programPausedDayLeft(int day, String time);
+
+  /// No description provided for @resumeProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume program'**
+  String get resumeProgram;
+
+  /// No description provided for @pausedDayLeftLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused · {time} left'**
+  String pausedDayLeftLine(String time);
+
+  /// No description provided for @opensAfterResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {time} after you resume'**
+  String opensAfterResume(String time);
+
+  /// No description provided for @opensRightAfterResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens right after you resume'**
+  String get opensRightAfterResume;
+
   /// No description provided for @notifications.
   ///
   /// In en, this message translates to:
@@ -2331,6 +2415,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Load more'**
   String get notificationsLoadMore;
+
+  /// No description provided for @notificationRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification removed'**
+  String get notificationRemoved;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @clearAllNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all notifications?'**
+  String get clearAllNotificationsTitle;
+
+  /// No description provided for @clearAllNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be removed from this list.'**
+  String get clearAllNotificationsBody;
 
   /// No description provided for @timeJustNow.
   ///
@@ -2391,6 +2505,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} h ago'**
   String timeHoursAgo(int count);
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String greetingMorning(String name);
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String greetingAfternoon(String name);
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String greetingEvening(String name);
+
+  /// No description provided for @homeTipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health tip of the day'**
+  String get homeTipTitle;
+
+  /// No description provided for @homeTipLoggedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to know your health tips'**
+  String get homeTipLoggedOut;
+
+  /// No description provided for @homeTipNoType.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the quiz to get your daily tips'**
+  String get homeTipNoType;
+
+  /// No description provided for @homeTipLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get homeTipLogIn;
+
+  /// No description provided for @homeTipTakeQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the quiz'**
+  String get homeTipTakeQuiz;
+
+  /// No description provided for @homeTipUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tip is not available yet. Please check back soon.'**
+  String get homeTipUnavailable;
+
+  /// No description provided for @homeMantraLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Health mantra for your unique body type'**
+  String get homeMantraLabel;
+
+  /// No description provided for @homeAskDimpleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Dimple'**
+  String get homeAskDimpleTitle;
+
+  /// No description provided for @homeAskDimpleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search remedies for what you\'re feeling'**
+  String get homeAskDimpleSubtitle;
+
+  /// No description provided for @homeAskDimpleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you feeling today?'**
+  String get homeAskDimpleHint;
+
+  /// No description provided for @homeMyWorkshops.
+  ///
+  /// In en, this message translates to:
+  /// **'My workshops'**
+  String get homeMyWorkshops;
+
+  /// No description provided for @homeMayInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'This may interest you'**
+  String get homeMayInterest;
+
+  /// No description provided for @homeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinue;
+
+  /// No description provided for @homeShareTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s tip from PRANA by Dimple:\n\n{tip}'**
+  String homeShareTip(String tip);
+
+  /// No description provided for @homeWelcomeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to PRANA'**
+  String get homeWelcomeGuest;
+
+  /// No description provided for @remediesTalkDoctor.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a Prana doctor'**
+  String get remediesTalkDoctor;
+
+  /// No description provided for @remediesTalkDoctorSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal consult for your symptoms'**
+  String get remediesTalkDoctorSub;
+
+  /// No description provided for @remediesBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get remediesBook;
+
+  /// No description provided for @homeTipForBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For your {type} body'**
+  String homeTipForBody(String type);
+
+  /// No description provided for @workshopsOngoingHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workshops'**
+  String get workshopsOngoingHeading;
+
+  /// No description provided for @workshopsCompletedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed workshops'**
+  String get workshopsCompletedHeading;
+
+  /// No description provided for @workshopsBookHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a program'**
+  String get workshopsBookHeading;
+
+  /// No description provided for @prakritiHeroLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your body type quiz'**
+  String get prakritiHeroLabel;
+
+  /// No description provided for @prakritiHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover your Prakriti'**
+  String get prakritiHeroTitle;
+
+  /// No description provided for @prakritiHeroLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unique Ayurvedic body type, and what it means for your food and daily routine.'**
+  String get prakritiHeroLine;
+
+  /// No description provided for @prakritiBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start'**
+  String get prakritiBeforeStart;
+
+  /// No description provided for @prakritiFactParts.
+  ///
+  /// In en, this message translates to:
+  /// **'parts'**
+  String get prakritiFactParts;
+
+  /// No description provided for @prakritiFactQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'questions'**
+  String get prakritiFactQuestions;
+
+  /// No description provided for @prakritiFactMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get prakritiFactMinutes;
+
+  /// No description provided for @prakritiPartOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {part} of {parts}'**
+  String prakritiPartOf(int part, int parts);
+
+  /// No description provided for @prakritiQuestionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String prakritiQuestionOf(int current, int total);
+
+  /// No description provided for @prakritiClosingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All done'**
+  String get prakritiClosingTitle;
 }
 
 class _AppLocalizationsDelegate

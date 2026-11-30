@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/localization/app_localizations_x.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../bloc/push_permission_cubit.dart';
+import '../../../core/widgets/prana_card.dart';
 
 /// Account screen: a short note shown only when the student refused notifications.
 class PushOffNote extends StatelessWidget {
@@ -19,7 +20,7 @@ class PushOffNote extends StatelessWidget {
         }
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: Card(
+          child: PranaCard(
             child: ListTile(
               leading: const Icon(Icons.notifications_off_outlined),
               title: Text(context.l10n.pushOffTitle),

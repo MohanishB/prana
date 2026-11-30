@@ -11,6 +11,8 @@ import '../../../core/widgets/prana_picture.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/masterclass_cart_cubit.dart';
 import '../data/masterclass_checkout_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// The masterclass cart: remove items, then go to checkout.
 class MasterclassCartScreen extends StatelessWidget {
@@ -91,9 +93,9 @@ class _CartTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final url = item.thumbnailUrl;
-    return Card(
+    return PranaCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),

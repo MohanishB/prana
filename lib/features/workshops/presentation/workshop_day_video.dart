@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -132,7 +134,40 @@ class _VideoLoaded extends StatelessWidget {
   final WorkshopVideoState state;
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => MultiBlocListener(
+        listeners: [
+          // The review popup: after Mark as done, when the video ends, or from "Submit your review".
+          BlocListener<WorkshopVideoCubit, WorkshopVideoState>(
+            listenWhen: (previous, next) =>
+                previous.reviewPrompt != next.reviewPrompt,
+            listener: (context, _) {
+              final playback = context.read<WorkshopPlaybackCubit>();
+              if (playback.state.fullscreen) {
+                playback.fullscreen(false);
+              }
+              _showReviewSheet(context, video.day);
+            },
+          ),
+          // The last seconds in landscape: back to portrait, so the popup can be answered.
+          BlocListener<WorkshopPlaybackCubit, WorkshopPlaybackState>(
+            listenWhen: (previous, next) =>
+                !previous.nearEnd && next.nearEnd && next.fullscreen,
+            listener: (context, _) {
+              context.read<WorkshopPlaybackCubit>().fullscreen(false);
+              unawaited(_forcePortraitBriefly());
+            },
+          ),
+          // The video reached its end: ask for the review until one is submitted.
+          BlocListener<WorkshopPlaybackCubit, WorkshopPlaybackState>(
+            listenWhen: (previous, next) => !previous.ended && next.ended,
+            listener: (context, _) =>
+                context.read<WorkshopVideoCubit>().requestReview(),
+          ),
+        ],
+        child: _playbackShell(context),
+      );
+
+  Widget _playbackShell(BuildContext context) =>
       BlocConsumer<WorkshopPlaybackCubit, WorkshopPlaybackState>(
         listenWhen: (previous, next) =>
             previous.fullscreen != next.fullscreen,
@@ -251,22 +286,43 @@ class _VideoInformation extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 19),
-          FilledButton.icon(
-            onPressed: state.marked || state.submitting
-                ? null
-                : context.read<WorkshopVideoCubit>().markDone,
-            icon: state.submitting
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(state.marked ? Icons.check_circle : Icons.check),
-            label: Text(
-              state.marked
-                  ? 'Day ${video.day} completed'
-                  : 'Mark Day ${video.day} as done',
+          if (state.reviewSubmitted)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.check_circle, color: scheme.primary, size: 20),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Day ${video.day} completed. Thank you for your review.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else if (state.marked)
+            FilledButton.icon(
+              onPressed: context.read<WorkshopVideoCubit>().requestReview,
+              icon: const Icon(Icons.rate_review_outlined),
+              label: const Text('Submit your review'),
+            )
+          else
+            FilledButton.icon(
+              onPressed: state.submitting
+                  ? null
+                  : context.read<WorkshopVideoCubit>().markDone,
+              icon: state.submitting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.check),
+              label: Text('Mark Day ${video.day} as done'),
             ),
-          ),
           if (video.nextStart.isNotEmpty) ...[
             const SizedBox(height: 16),
             Row(
@@ -507,4 +563,140 @@ Future<void> _enterFullscreenSystemUi() async {
 Future<void> _restoreSystemUi() async {
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+}
+
+/// Landscape ends a few seconds before the video does: force portrait for a moment, then free the rotation again.
+Future<void> _forcePortraitBriefly() async {
+  await Future<void>.delayed(const Duration(milliseconds: 150));
+  await SystemChrome.setPreferredOrientations(
+    const [DeviceOrientation.portraitUp],
+  );
+  await Future<void>.delayed(const Duration(milliseconds: 1500));
+  await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+}
+
+void _showReviewSheet(BuildContext context, int day) {
+  final cubit = context.read<WorkshopVideoCubit>();
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => BlocProvider.value(
+      value: cubit,
+      child: _ReviewSheet(day: day),
+    ),
+  ).whenComplete(cubit.reviewClosed);
+}
+
+/// "What did you learn, how was your experience?". Can be closed without writing anything.
+class _ReviewSheet extends StatefulWidget {
+  const _ReviewSheet({required this.day});
+
+  final int day;
+
+  @override
+  State<_ReviewSheet> createState() => _ReviewSheetState();
+}
+
+class _ReviewSheetState extends State<_ReviewSheet> {
+  final TextEditingController _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return BlocConsumer<WorkshopVideoCubit, WorkshopVideoState>(
+      listenWhen: (previous, next) =>
+          !previous.reviewSubmitted && next.reviewSubmitted,
+      listener: (context, _) {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Thank you for your review')),
+        );
+      },
+      builder: (context, state) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          0,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'What did you learn, how was your experience?',
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Day ${widget.day}. Writing a review is optional.',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _text,
+                enabled: !state.reviewSaving,
+                minLines: 4,
+                maxLines: 8,
+                maxLength: 2000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  hintText: 'Write your thoughts here',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (state.error != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  state.error!,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: scheme.error),
+                ),
+              ],
+              const SizedBox(height: 12),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _text,
+                builder: (context, value, _) => FilledButton(
+                  onPressed: state.reviewSaving || value.text.trim().isEmpty
+                      ? null
+                      : () => context
+                          .read<WorkshopVideoCubit>()
+                          .submitReview(value.text),
+                  child: state.reviewSaving
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Submit review'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

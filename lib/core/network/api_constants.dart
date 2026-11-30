@@ -8,7 +8,10 @@ abstract final class ApiConstants {
   static const workshopDetail = '/gut_reset/program_detail.php';
   static const workshopDayVideo = '/gut_reset/day_video.php';
   static const workshopMarkDayDone = '/gut_reset/mark_day_done.php';
+  static const workshopSubmitReview = '/gut_reset/submit_review.php';
   static const workshopStartDayOne = '/gut_reset/start_day_one.php';
+  static const workshopPause = '/gut_reset/pause_program.php';
+  static const workshopResume = '/gut_reset/resume_program.php';
   static const login = '/auth/login.php';
   static const register = '/auth/register.php';
   static const logout = '/auth/logout.php';
@@ -45,6 +48,7 @@ abstract final class ApiConstants {
   static const notificationsList = '/notifications/list.php';
   static const notificationsUnreadCount = '/notifications/unread_count.php';
   static const notificationsMarkRead = '/notifications/mark_read.php';
+  static const notificationsHide = '/notifications/hide.php';
   static const refreshToken = '/auth/refresh_token.php';
   static const myCourses = '/masterclasses/my_courses.php';
   static const courseDetail = '/masterclasses/course_detail.php';

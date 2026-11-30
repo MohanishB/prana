@@ -16,6 +16,15 @@ abstract interface class NotificationRepository {
 
   /// Returns the new unread count.
   Future<int> markAllRead();
+
+  /// Hides one message (swipe). Nothing is deleted on the server. Returns the new unread count.
+  Future<int> hide(int id);
+
+  /// Brings a message back (Undo right after a swipe). Returns the new unread count.
+  Future<int> unhide(int id);
+
+  /// Hides every message (Clear all). Returns the new unread count.
+  Future<int> hideAll();
 }
 
 final class ApiNotificationRepository implements NotificationRepository {
@@ -65,6 +74,25 @@ final class ApiNotificationRepository implements NotificationRepository {
       ApiConstants.notificationsMarkRead,
       authenticated: true,
       body: {'all': true},
+    );
+    return parseData(() => jsonInt(data['unread_count']));
+  }
+
+  @override
+  Future<int> hide(int id) => _hide({'id': id});
+
+  @override
+  Future<int> unhide(int id) => _hide({'id': id, 'undo': true});
+
+  @override
+  Future<int> hideAll() => _hide({'all': true});
+
+  Future<int> _hide(Map<String, Object?> body) async {
+    final data = await postData(
+      _api,
+      ApiConstants.notificationsHide,
+      authenticated: true,
+      body: body,
     );
     return parseData(() => jsonInt(data['unread_count']));
   }

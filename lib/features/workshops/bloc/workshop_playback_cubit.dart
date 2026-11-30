@@ -12,13 +12,25 @@ class WorkshopPlaybackState {
  final VideoPlaybackSnapshot snapshot;
  final String? error;
  final bool fullscreen;
+ /// The last seconds of a video that is long enough: the screen goes back to portrait here.
+ bool get nearEnd {
+  final d=snapshot.duration,p=snapshot.position;
+  if(d<const Duration(seconds:30)||!snapshot.initialized)return false;
+  final left=d-p;
+  return left>Duration.zero&&left<=const Duration(seconds:6);
+ }
+ /// The video has played to its end.
+ bool get ended {
+  final d=snapshot.duration;
+  return snapshot.initialized&&d>Duration.zero&&snapshot.position>=d-const Duration(milliseconds:800);
+ }
 }
 class WorkshopPlaybackCubit extends Cubit<WorkshopPlaybackState> {
  WorkshopPlaybackCubit(this.factory,this.url,this.itemId,this.progressStore,{this.watchTracker}):super(const WorkshopPlaybackState());
  // Same resume rules as the Masterclass player: save about every 5 seconds and
- // when paused or leaving, continue from there next time, forget at 95%.
+ // when paused or leaving, continue from there next time, forget at 98% (the same rule the server uses for "completed").
  static const Duration _saveInterval=Duration(seconds:5);
- static const double _completionThreshold=0.95;
+ static const double _completionThreshold=0.98;
  final VideoPlayerFactory factory;
  final String url;
  final int itemId;

@@ -27,13 +27,15 @@ class MasterclassOfferScreen extends StatelessWidget {
         context.read<AppDependencies>().masterclassOfferRepository,
         courseId,
       )..load(),
-      child: const _MasterclassOfferBody(),
+      child: _MasterclassOfferBody(courseId: courseId),
     );
   }
 }
 
 class _MasterclassOfferBody extends StatelessWidget {
-  const _MasterclassOfferBody();
+  const _MasterclassOfferBody({required this.courseId});
+
+  final int courseId;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +51,7 @@ class _MasterclassOfferBody extends StatelessWidget {
           hasData: detail != null,
           onRetry: context.read<MasterclassOfferDetailCubit>().load,
           actions: const [CartActionButton()],
-          bottomBar: _BottomBar(detail: detail),
+          bottomBar: _BottomBar(detail: detail, courseId: courseId),
           content: (context) => _Content(detail: detail!),
         );
       },
@@ -104,7 +106,9 @@ class _Content extends StatelessWidget {
 
 /// Buy now and Add to cart, always visible at the bottom, side by side.
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.detail});
+  const _BottomBar({required this.detail, required this.courseId});
+
+  final int courseId;
 
   /// Null while the page is loading: the buttons are shown but disabled.
   final MasterclassOfferDetail? detail;
@@ -124,6 +128,21 @@ class _BottomBar extends StatelessWidget {
     }
     final offer = data?.offer;
     final enabled = data != null && data.canBook;
+    // Master of Masterclass can only be bought with "Buy now": no cart buttons.
+    if (courseId == masterOfMasterclassId) {
+      return FilledButton(
+        onPressed: !enabled
+            ? null
+            : () => context.pushNamed(
+                  RouteNames.masterclassCheckout,
+                  extra: CheckoutArgs(
+                    courseIds: [offer!.courseId],
+                    mode: CheckoutMode.single,
+                  ),
+                ),
+        child: Text(l10n.buyNow),
+      );
+    }
     return BlocBuilder<MasterclassCartCubit, MasterclassCartState>(
       builder: (context, cart) {
         final inCart = offer != null && cart.contains(offer.courseId);

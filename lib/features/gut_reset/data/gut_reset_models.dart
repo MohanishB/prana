@@ -11,6 +11,11 @@ class GutResetOffer {
     required this.subTitle,
     this.headline = '',
     this.description = '',
+    this.shortDesc = '',
+    this.shortNote = '',
+    this.courseDesc = '',
+    this.aboutTitle = '',
+    this.aboutText = '',
     required this.imageUrl,
     required this.scheduleText,
     required this.price,
@@ -29,6 +34,14 @@ class GutResetOffer {
 
   /// Two-line text under the headline (admin: "App description").
   final String description;
+
+  /// Extra text shown below the schedule on the program page. Each is empty
+  /// when the admin has not filled it in, and an empty one is not shown.
+  final String shortDesc;
+  final String shortNote;
+  final String courseDesc;
+  final String aboutTitle;
+  final String aboutText;
   final String? imageUrl;
   final String scheduleText;
   final Money price;
@@ -45,6 +58,11 @@ class GutResetOffer {
         subTitle: htmlToSingleLine(jsonString(json['sub_title'])),
         headline: htmlToSingleLine(jsonString(json['headline'])),
         description: htmlToSingleLine(jsonString(json['description'])),
+        shortDesc: jsonString(json['short_desc']).trim(),
+        shortNote: jsonString(json['short_note']).trim(),
+        courseDesc: jsonString(json['course_desc']).trim(),
+        aboutTitle: htmlToSingleLine(jsonString(json['about_title'])),
+        aboutText: jsonString(json['about_text']).trim(),
         imageUrl: jsonNullableString(json['image_url']),
         scheduleText: htmlToSingleLine(jsonString(json['schedule_text'])),
         price: Money.fromJson(json['price']),

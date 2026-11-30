@@ -14,6 +14,7 @@ import 'features/notifications/bloc/push_permission_cubit.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = AppDependencies.bootstrap();
+  final themeCubit = await ThemeCubit.restore();
   // Starts Firebase. Never throws: if push cannot start, the rest of the app still works.
   await dependencies.pushClient.initialize();
 
@@ -22,7 +23,7 @@ Future<void> main() async {
       value: dependencies,
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => ThemeCubit()),
+          BlocProvider.value(value: themeCubit),
           BlocProvider(create: (_) => MasterclassCartCubit()),
           BlocProvider(create: (_) => CatalogRefreshCubit()),
           BlocProvider(

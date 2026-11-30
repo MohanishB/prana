@@ -13,6 +13,7 @@ import '../../../core/widgets/downloadable_file_tile.dart';
 import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/prana_logo.dart';
 import '../../../core/widgets/responsive_content.dart';
+import '../../../core/widgets/prana_card.dart';
 
 class CertificateScreen extends StatelessWidget {
   const CertificateScreen({
@@ -96,7 +97,7 @@ class CertificateScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               if (remoteUrl.isNotEmpty)
-                Card(
+                PranaCard(
                   child: DownloadableFileTile(
                     service:
                         context.read<AppDependencies>().fileDownloadService,
@@ -108,12 +109,12 @@ class CertificateScreen extends StatelessWidget {
                     ),
                     leading: const Icon(
                       Icons.picture_as_pdf_outlined,
-                      color: AppColors.brick,
+                      color: AppColors.terra,
                     ),
                   ),
                 )
               else
-                Card(
+                PranaCard(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Text(l10n.certificateApiUnavailable),

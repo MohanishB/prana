@@ -4,7 +4,7 @@
   "home": "Home",
   "masterclass": "Masterclass",
   "consult": "Consult",
-  "library": "Library",
+  "library": "Remedies",
   "account": "Account",
   "workshops": "Workshops",
   "masterclasses": "Masterclasses",
@@ -362,6 +362,7 @@
   "bookAnotherProgram": "Book a program",
   "masterclassesYouCanBook": "Masterclasses you can book",
   "availableToBook": "Available to book",
+  "yourMasterclasses": "Your masterclasses",
   "nothingToBook": "Nothing is available to book right now.",
   "consultListSubtitle": "Book a private session with the PRANA team.",
   "dayOpenNow": "Day {day} of {total} · open now",
@@ -543,8 +544,10 @@
   },
   "doshaRetake": "Take the quiz again",
   "prakritiStart": "Start the quiz",
-  "prakritiResume": "Continue where you stopped",
-  "prakritiStartOver": "Start over",
+  "prakritiLeaveTitle": "Leave the quiz?",
+  "prakritiLeaveBody": "Your quiz progress so far will be lost.",
+  "prakritiLeaveStay": "Stay",
+  "prakritiLeaveConfirm": "Leave",
   "prakritiProgress": "Part {part} of {parts} · Question {current} of {total}",
   "@prakritiProgress": {
     "placeholders": {
@@ -602,10 +605,50 @@
   "startDayOneConfirmBody": "Day 1 opens right away. Each next day opens 24 hours after the one before.",
   "programNotStarted": "Not started",
   "programNotStartedHint": "Tap Start Day 1 when you are ready.",
+  "programPaused": "Paused",
+  "pauseProgram": "Pause program",
+  "pauseConfirmTitle": "Pause your program?",
+  "pauseConfirmBody": "Everything stops where it is. The day that is open keeps its remaining time, and the next days move forward by the time you are paused. You can resume whenever you like.",
+  "programPausedTitle": "Your program is paused",
+  "programPausedBody": "Videos, Mark day as done and reviews are on hold. Your notes stay open.",
+  "programPausedDayLeft": "Day {day} has {time} left when you resume.",
+  "@programPausedDayLeft": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeProgram": "Resume program",
+  "pausedDayLeftLine": "Paused · {time} left",
+  "@pausedDayLeftLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "opensAfterResume": "Opens {time} after you resume",
+  "@opensAfterResume": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "opensRightAfterResume": "Opens right after you resume",
   "notifications": "Notifications",
   "noNotifications": "No notifications yet.",
   "markAllRead": "Mark all as read",
   "notificationsLoadMore": "Load more",
+  "notificationRemoved": "Notification removed",
+  "undo": "Undo",
+  "clearAll": "Clear all",
+  "clearAllNotificationsTitle": "Clear all notifications?",
+  "clearAllNotificationsBody": "They will be removed from this list.",
   "timeJustNow": "Just now",
   "timeMinutesAgo": "{count} min ago",
   "@timeMinutesAgo": {
@@ -626,6 +669,96 @@
   "@timeHoursAgo": {
     "placeholders": {
       "count": {
+        "type": "int"
+      }
+    }
+  },
+  "greetingMorning": "Good morning, {name}",
+  "greetingAfternoon": "Good afternoon, {name}",
+  "greetingEvening": "Good evening, {name}",
+  "homeTipTitle": "Health tip of the day",
+  "homeTipLoggedOut": "Log in to know your health tips",
+  "homeTipNoType": "Take the quiz to get your daily tips",
+  "homeTipLogIn": "Log in",
+  "homeTipTakeQuiz": "Take the quiz",
+  "homeTipUnavailable": "Today's tip is not available yet. Please check back soon.",
+  "homeMantraLabel": "Health mantra for your unique body type",
+  "homeAskDimpleTitle": "Ask Dimple",
+  "homeAskDimpleSubtitle": "Search remedies for what you're feeling",
+  "homeAskDimpleHint": "What are you feeling today?",
+  "homeMyWorkshops": "My workshops",
+  "homeMayInterest": "This may interest you",
+  "homeContinue": "Continue",
+  "homeShareTip": "Today's tip from PRANA by Dimple:\n\n{tip}",
+  "@greetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@greetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@homeShareTip": {
+    "placeholders": {
+      "tip": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWelcomeGuest": "Welcome to PRANA",
+  "remediesTalkDoctor": "Talk to a Prana doctor",
+  "remediesTalkDoctorSub": "Personal consult for your symptoms",
+  "remediesBook": "Book",
+  "homeTipForBody": "For your {type} body",
+  "@homeTipForBody": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsOngoingHeading": "Your workshops",
+  "workshopsCompletedHeading": "Completed workshops",
+  "workshopsBookHeading": "Book a program",
+  "prakritiHeroLabel": "Your body type quiz",
+  "prakritiHeroTitle": "Discover your Prakriti",
+  "prakritiHeroLine": "Your unique Ayurvedic body type, and what it means for your food and daily routine.",
+  "prakritiBeforeStart": "Before you start",
+  "prakritiFactParts": "parts",
+  "prakritiFactQuestions": "questions",
+  "prakritiFactMinutes": "minutes",
+  "prakritiPartOf": "Part {part} of {parts}",
+  "prakritiQuestionOf": "Question {current} of {total}",
+  "prakritiClosingTitle": "All done",
+  "@prakritiPartOf": {
+    "placeholders": {
+      "part": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "@prakritiQuestionOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }

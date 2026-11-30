@@ -42,13 +42,16 @@ class NotificationsState {
       );
 }
 
-/// The inbox list: first page, "Load more", mark one / all as read.
+/// The inbox list: first page, "Load more", mark one / all as read, swipe to hide, Clear all.
 class NotificationsCubit extends Cubit<NotificationsState> {
   NotificationsCubit(this._repository, this._badge)
       : super(const NotificationsState());
 
   final NotificationRepository _repository;
   final NotificationBadgeCubit _badge;
+
+  /// Hide / Undo / Clear all calls run one after the other, so an Undo can never overtake its own hide.
+  Future<void> _queue = Future<void>.value();
 
   Future<void> load() async {
     emit(state.copyWith(loading: true, clearError: true));
@@ -110,5 +113,64 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     } on Object {
       // The next refresh shows the real state.
     }
+  }
+
+  /// Swipe: the message leaves the list at once; the server only marks it hidden (nothing is deleted).
+  /// If the server call fails the message comes back.
+  Future<void> hide(InboxMessage message) {
+    emit(state.copyWith(messages: [
+      for (final m in state.messages)
+        if (m.id != message.id) m,
+    ]));
+    return _enqueue(() async {
+      try {
+        _badge.setCount(await _repository.hide(message.id));
+      } on Object {
+        _putBack(message);
+      }
+    });
+  }
+
+  /// Undo (offered for a few seconds after a swipe): the message returns to its place.
+  Future<void> undoHide(InboxMessage message) {
+    _putBack(message);
+    return _enqueue(() async {
+      try {
+        _badge.setCount(await _repository.unhide(message.id));
+      } on Object {
+        // It stays hidden on the server, so show the list as the server has it.
+        emit(state.copyWith(messages: [
+          for (final m in state.messages)
+            if (m.id != message.id) m,
+        ]));
+      }
+    });
+  }
+
+  /// Clear all: every message is hidden (not deleted). The list and the bell badge empty at once.
+  Future<void> clearAll() {
+    final before = state.messages;
+    emit(state.copyWith(messages: const [], hasMore: false));
+    _badge.setCount(0);
+    return _enqueue(() async {
+      try {
+        _badge.setCount(await _repository.hideAll());
+      } on Object {
+        emit(state.copyWith(messages: before));
+        await load();
+      }
+    });
+  }
+
+  void _putBack(InboxMessage message) {
+    if (state.messages.any((m) => m.id == message.id)) return;
+    final list = [...state.messages, message]..sort((a, b) => b.id.compareTo(a.id));
+    emit(state.copyWith(messages: list));
+  }
+
+  Future<void> _enqueue(Future<void> Function() job) {
+    final next = _queue.then((_) => job());
+    _queue = next.catchError((Object _) {});
+    return next;
   }
 }

@@ -12,6 +12,8 @@ import '../../../core/widgets/responsive_content.dart';
 import '../bloc/notifications_cubit.dart';
 import '../data/notification_models.dart';
 import 'notification_navigation.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// The inbox: messages from Prana (payment received, program started, ...).
 /// Unread messages are bold with a dot; tapping one marks it read and opens the
@@ -41,8 +43,9 @@ class NotificationsScreen extends StatelessWidget {
             body = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const _ClearAllLink(),
                 for (final message in state.messages)
-                  _MessageCard(message: message),
+                  _SwipeToHide(message: message),
                 if (state.hasMore)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -92,9 +95,9 @@ class _MessageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final unread = !message.isRead;
-    return Card(
+    return PranaCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -163,4 +166,91 @@ String _ago(BuildContext context, DateTime? time) {
   if (age.inMinutes < 60) return l10n.timeMinutesAgo(age.inMinutes);
   if (age.inHours < 24) return l10n.timeHoursAgo(age.inHours);
   return DateFormat('d MMM y').format(time);
+}
+
+/// Quiet "Clear all" text at the top right of the list (not a button; asks before hiding everything).
+class _ClearAllLink extends StatelessWidget {
+  const _ClearAllLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Align(
+      alignment: Alignment.centerRight,
+      child: TextButton(
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          foregroundColor: theme.colorScheme.onSurfaceVariant,
+          textStyle: theme.textTheme.bodySmall,
+        ),
+        onPressed: () async {
+          final cubit = context.read<NotificationsCubit>();
+          final ok = await showDialog<bool>(
+            context: context,
+            builder: (dialog) => AlertDialog(
+              title: Text(l10n.clearAllNotificationsTitle),
+              content: Text(l10n.clearAllNotificationsBody),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialog).pop(false),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialog).pop(true),
+                  child: Text(l10n.clearAll),
+                ),
+              ],
+            ),
+          );
+          if (ok == true) cubit.clearAll();
+        },
+        child: Text(l10n.clearAll),
+      ),
+    );
+  }
+}
+
+/// A message that can be swiped left or right to remove it from the list (hidden, not deleted), with Undo.
+class _SwipeToHide extends StatelessWidget {
+  const _SwipeToHide({required this.message});
+
+  final InboxMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    Widget background(Alignment alignment) => Container(
+          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          alignment: alignment,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Icon(Icons.visibility_off_outlined, color: theme.colorScheme.onSurfaceVariant),
+        );
+    return Dismissible(
+      key: ValueKey<int>(message.id),
+      background: background(Alignment.centerLeft),
+      secondaryBackground: background(Alignment.centerRight),
+      onDismissed: (_) {
+        final cubit = context.read<NotificationsCubit>();
+        final l10n = context.l10n;
+        final messenger = ScaffoldMessenger.of(context);
+        cubit.hide(message);
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            duration: const Duration(seconds: 5),
+            content: Text(l10n.notificationRemoved),
+            action: SnackBarAction(
+              label: l10n.undo,
+              onPressed: () => cubit.undoHide(message),
+            ),
+          ));
+      },
+      child: _MessageCard(message: message),
+    );
+  }
 }

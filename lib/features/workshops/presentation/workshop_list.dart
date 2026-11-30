@@ -9,11 +9,20 @@ import '../../../core/services/dependencies.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/workshop_date_formatter.dart';
 import '../../../core/widgets/prana_picture.dart';
+import '../../../core/widgets/workshop_section_header.dart';
 import '../bloc/workshop_cubit.dart';
 import '../data/workshop_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
+/// Loads the student's programs once and hands the two groups to [builder]:
+/// ongoing or future ones first, completed ones separately, so the screen can
+/// put "Book a program" between them.
 class WorkshopList extends StatelessWidget {
-  const WorkshopList({super.key});
+  const WorkshopList({required this.builder, super.key});
+
+  final Widget Function(BuildContext context, Widget ongoing, Widget completed)
+      builder;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -23,56 +32,82 @@ class WorkshopList extends StatelessWidget {
         // Reload after a booking or a "Start Day 1" elsewhere in the app.
         child: BlocListener<CatalogRefreshCubit, int>(
           listener: (context, _) => context.read<WorkshopListCubit>().load(),
-          child: const _WorkshopListBody(),
+          child: Builder(
+            builder: (context) => builder(
+              context,
+              const _WorkshopGroup(completed: false),
+              const _WorkshopGroup(completed: true),
+            ),
+          ),
         ),
       );
 }
 
-class _WorkshopListBody extends StatelessWidget {
-  const _WorkshopListBody();
+bool _isCompleted(WorkshopProgram program) =>
+    program.status.toLowerCase() == 'completed';
+
+class _WorkshopGroup extends StatelessWidget {
+  const _WorkshopGroup({required this.completed});
+
+  final bool completed;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<WorkshopListCubit, WorkshopListState>(
-        builder: (context, state) {
-          if (state.loading && state.programs.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(40),
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          if (state.error != null && state.programs.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(children: [
-                const Text('Unable to load workshops'),
-                TextButton(
-                  onPressed: context.read<WorkshopListCubit>().load,
-                  child: const Text('Retry'),
-                ),
-              ]),
-            );
-          }
-          if (state.programs.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(30),
-              child: Text('No workshops enrolled yet.'),
-            );
-          }
-          return Column(
-            children: [
-              for (final program in state.programs) ...[
-                _ProgramCard(
-                  program: program,
-                  progress: state.progress[program.bookingId],
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (state.loading) const LinearProgressIndicator(),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocBuilder<WorkshopListCubit, WorkshopListState>(
+      builder: (context, state) {
+        if (state.loading && state.programs.isEmpty) {
+          return completed
+              ? const SizedBox.shrink()
+              : const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+        }
+        if (state.error != null && state.programs.isEmpty) {
+          return completed
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(children: [
+                    const Text('Unable to load workshops'),
+                    TextButton(
+                      onPressed: context.read<WorkshopListCubit>().load,
+                      child: const Text('Retry'),
+                    ),
+                  ]),
+                );
+        }
+        final programs = [
+          for (final p in state.programs)
+            if (_isCompleted(p) == completed) p,
+        ];
+        if (programs.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            WorkshopSectionHeader(
+              title: completed
+                  ? l10n.workshopsCompletedHeading
+                  : l10n.workshopsOngoingHeading,
+              icon: completed
+                  ? Icons.check_circle_outline
+                  : Icons.play_circle_outline,
+              topGap: completed ? AppSpacing.sm : 0,
+            ),
+            for (final program in programs) ...[
+              _ProgramCard(
+                program: program,
+                progress: state.progress[program.bookingId],
+              ),
+              const SizedBox(height: AppSpacing.md),
             ],
-          );
-        },
-      );
+            if (!completed && state.loading) const LinearProgressIndicator(),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _ProgramCard extends StatelessWidget {
@@ -83,19 +118,21 @@ class _ProgramCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final scheme = theme.colorScheme;
     final day = program.currentDay;
     final status = day?.displayedState ?? program.status.toLowerCase();
-    final active = status == 'open';
+    final active = status == 'open' && !program.paused;
     final statusColor = active ? scheme.primary : scheme.onSurfaceVariant;
     final label = program.notStarted
         ? context.l10n.programNotStarted
+        : program.paused
+            ? context.l10n.programPaused
         : day == null
             ? program.status
             : 'Day ${day.number} · ${_statusText(status)}';
 
-    return Card(
+    return PranaCard(
       elevation: 0,
       color: scheme.surfaceContainerLow,
       margin: EdgeInsets.zero,

@@ -21,7 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consult => 'Consult';
 
   @override
-  String get library => 'Library';
+  String get library => 'Remedies';
 
   @override
   String get account => 'Account';
@@ -869,6 +869,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availableToBook => 'Available to book';
 
   @override
+  String get yourMasterclasses => 'Your masterclasses';
+
+  @override
   String get nothingToBook => 'Nothing is available to book right now.';
 
   @override
@@ -1155,10 +1158,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prakritiStart => 'Start the quiz';
 
   @override
-  String get prakritiResume => 'Continue where you stopped';
+  String get prakritiLeaveTitle => 'Leave the quiz?';
 
   @override
-  String get prakritiStartOver => 'Start over';
+  String get prakritiLeaveBody => 'Your quiz progress so far will be lost.';
+
+  @override
+  String get prakritiLeaveStay => 'Stay';
+
+  @override
+  String get prakritiLeaveConfirm => 'Leave';
 
   @override
   String prakritiProgress(int part, int parts, int current, int total) {
@@ -1253,6 +1262,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get programNotStartedHint => 'Tap Start Day 1 when you are ready.';
 
   @override
+  String get programPaused => 'Paused';
+
+  @override
+  String get pauseProgram => 'Pause program';
+
+  @override
+  String get pauseConfirmTitle => 'Pause your program?';
+
+  @override
+  String get pauseConfirmBody =>
+      'Everything stops where it is. The day that is open keeps its remaining time, and the next days move forward by the time you are paused. You can resume whenever you like.';
+
+  @override
+  String get programPausedTitle => 'Your program is paused';
+
+  @override
+  String get programPausedBody =>
+      'Videos, Mark day as done and reviews are on hold. Your notes stay open.';
+
+  @override
+  String programPausedDayLeft(int day, String time) {
+    return 'Day $day has $time left when you resume.';
+  }
+
+  @override
+  String get resumeProgram => 'Resume program';
+
+  @override
+  String pausedDayLeftLine(String time) {
+    return 'Paused · $time left';
+  }
+
+  @override
+  String opensAfterResume(String time) {
+    return 'Opens $time after you resume';
+  }
+
+  @override
+  String get opensRightAfterResume => 'Opens right after you resume';
+
+  @override
   String get notifications => 'Notifications';
 
   @override
@@ -1263,6 +1313,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsLoadMore => 'Load more';
+
+  @override
+  String get notificationRemoved => 'Notification removed';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get clearAllNotificationsTitle => 'Clear all notifications?';
+
+  @override
+  String get clearAllNotificationsBody =>
+      'They will be removed from this list.';
 
   @override
   String get timeJustNow => 'Just now';
@@ -1299,4 +1365,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String timeHoursAgo(int count) {
     return '$count h ago';
   }
+
+  @override
+  String greetingMorning(String name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String greetingAfternoon(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String greetingEvening(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String get homeTipTitle => 'Health tip of the day';
+
+  @override
+  String get homeTipLoggedOut => 'Log in to know your health tips';
+
+  @override
+  String get homeTipNoType => 'Take the quiz to get your daily tips';
+
+  @override
+  String get homeTipLogIn => 'Log in';
+
+  @override
+  String get homeTipTakeQuiz => 'Take the quiz';
+
+  @override
+  String get homeTipUnavailable =>
+      'Today\'s tip is not available yet. Please check back soon.';
+
+  @override
+  String get homeMantraLabel => 'Health mantra for your unique body type';
+
+  @override
+  String get homeAskDimpleTitle => 'Ask Dimple';
+
+  @override
+  String get homeAskDimpleSubtitle =>
+      'Search remedies for what you\'re feeling';
+
+  @override
+  String get homeAskDimpleHint => 'What are you feeling today?';
+
+  @override
+  String get homeMyWorkshops => 'My workshops';
+
+  @override
+  String get homeMayInterest => 'This may interest you';
+
+  @override
+  String get homeContinue => 'Continue';
+
+  @override
+  String homeShareTip(String tip) {
+    return 'Today\'s tip from PRANA by Dimple:\n\n$tip';
+  }
+
+  @override
+  String get homeWelcomeGuest => 'Welcome to PRANA';
+
+  @override
+  String get remediesTalkDoctor => 'Talk to a Prana doctor';
+
+  @override
+  String get remediesTalkDoctorSub => 'Personal consult for your symptoms';
+
+  @override
+  String get remediesBook => 'Book';
+
+  @override
+  String homeTipForBody(String type) {
+    return 'For your $type body';
+  }
+
+  @override
+  String get workshopsOngoingHeading => 'Your workshops';
+
+  @override
+  String get workshopsCompletedHeading => 'Completed workshops';
+
+  @override
+  String get workshopsBookHeading => 'Book a program';
+
+  @override
+  String get prakritiHeroLabel => 'Your body type quiz';
+
+  @override
+  String get prakritiHeroTitle => 'Discover your Prakriti';
+
+  @override
+  String get prakritiHeroLine =>
+      'Your unique Ayurvedic body type, and what it means for your food and daily routine.';
+
+  @override
+  String get prakritiBeforeStart => 'Before you start';
+
+  @override
+  String get prakritiFactParts => 'parts';
+
+  @override
+  String get prakritiFactQuestions => 'questions';
+
+  @override
+  String get prakritiFactMinutes => 'minutes';
+
+  @override
+  String prakritiPartOf(int part, int parts) {
+    return 'Part $part of $parts';
+  }
+
+  @override
+  String prakritiQuestionOf(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get prakritiClosingTitle => 'All done';
 }

@@ -35,3 +35,16 @@
 
 ## Watch report (Step 13)
 - `WorkshopPlaybackCubit` also takes a `VideoWatchTracker` (type `gut_reset`, ref = booking item id) so the admin Video Watch Report sees Gut Reset watching. Flushed when the cubit closes.
+
+## Added in Module 1 (day review)
+- Mark Day as done saves first, then opens the review popup ("What did you learn, how was your experience?", optional, can be closed). While no review is submitted: before marking, button "Mark Day N as done"; after marking (or from the backend `video_finished`), button "Submit your review" opens the same popup; after a review (`review_submitted`) no button is shown.
+- The popup also opens when the video ends, until a review is submitted. In fullscreen landscape the screen goes back to portrait about 6 seconds before the end (`WorkshopPlaybackState.nearEnd`).
+- `POST gut_reset/submit_review.php` (form POST); the backend marks the day done while the day is open.
+- Resume position is forgotten at 98% (Masterclass and Workshops), matching the server's "completed" rule.
+
+## Pause (Module 2)
+- 7 Day program only. Backend returns `paused` + `pause {paused_at, remaining_seconds, open_day_number}` on my_programs, home and program_detail; days carry `paused`/`can_play=false` while paused. `WorkshopProgram.canPause` = 7DAY + status running + not paused.
+- Detail screen: "Pause program" button (confirm dialog) while running; while paused a card shows what is on hold, the open day's time left and "Resume program". `WorkshopDetailCubit.pauseProgram/resumeProgram` (state flag `pausing`), then reload detail + `CatalogRefreshCubit.refresh()`.
+- Endpoints: `gut_reset/pause_program.php`, `gut_reset/resume_program.php` (JSON POST like start_day_one).
+- Paused: no Play button (can_play false), day pill says "Paused", list/home cards say "Paused", home opens the detail screen instead of the day video. Server also refuses day_video / mark done / review with PROGRAM_PAUSED.
+- Workshop notes stay open while paused.

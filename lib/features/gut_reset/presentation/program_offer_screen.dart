@@ -7,6 +7,8 @@ import '../../../core/bloc/catalog_refresh_cubit.dart';
 import '../../../core/errors/app_error_localization.dart';
 import '../../../core/localization/app_localizations_x.dart';
 import '../../../core/services/dependencies.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/offer_page.dart';
 import '../../../core/widgets/prana_app_bar.dart';
@@ -116,6 +118,57 @@ class _OfferBody extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(offer.scheduleText, style: theme.textTheme.bodyMedium),
+                // Below the current content: shown only when the admin filled them in.
+                if (offer.shortDesc.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    offer.shortDesc,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                  ),
+                ],
+                if (offer.shortNote.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: theme.brightness == Brightness.dark
+                          ? AppColors.darkSurface2
+                          : AppColors.card2,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Text(
+                      offer.shortNote,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+                if (offer.courseDesc.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    offer.courseDesc,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                  ),
+                ],
+                if (offer.aboutText.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  if (offer.aboutTitle.isNotEmpty) ...[
+                    Text(
+                      offer.aboutTitle,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
+                  Text(
+                    offer.aboutText,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),

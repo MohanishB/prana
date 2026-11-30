@@ -14,6 +14,8 @@ import '../../../core/widgets/prana_picture.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/my_consultations_cubit.dart';
 import '../data/consult_checkout_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// The student's booked consultations, with the button to schedule each one.
 class MyConsultationsScreen extends StatelessWidget {
@@ -76,7 +78,7 @@ class _BookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final day = DateTime.tryParse(booking.bookedDay);
     final bookedOn =
         day == null ? booking.bookedDay : DateFormat('d MMM y').format(day);
@@ -89,7 +91,7 @@ class _BookingCard extends StatelessWidget {
             : DateFormat('d MMM y').format(scheduledDay),
       if (booking.scheduledTime != null) booking.scheduledTime!,
     ].join(' · ');
-    return Card(
+    return PranaCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -123,7 +125,7 @@ class _BookingCard extends StatelessWidget {
                         Text(
                           l10n.scheduledFor(when),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.primary,
+                            color: cardAccent(context),
                           ),
                         ),
                       ],

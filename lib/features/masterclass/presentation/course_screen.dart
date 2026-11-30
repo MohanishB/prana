@@ -23,6 +23,8 @@ import '../bloc/course_view_cubit.dart';
 import '../data/masterclass_models.dart';
 import 'widgets/course_navigation_buttons.dart';
 import 'widgets/course_tab_bar.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 class CourseScreen extends StatelessWidget {
   const CourseScreen({required this.courseId, super.key});
@@ -152,7 +154,7 @@ class _CourseContentState extends State<_CourseContent> {
                   Text(
                     context.l10n.chapterNumber(chapter.position),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.brick,
+                          color: Theme.of(context).colorScheme.secondary,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.4,
                         ),
@@ -324,7 +326,7 @@ class _VideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return PranaCard(
       child: InkWell(
         onTap: !video.canPlay
             ? null
@@ -346,17 +348,17 @@ class _VideoCard extends StatelessWidget {
                 height: AppSizes.thumbnailHeight,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.forest, AppColors.forest2],
+                    colors: [AppColors.greenDeepest, AppColors.forest2],
                   ),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.play_arrow, color: AppColors.white),
+                child: const Icon(Icons.play_arrow, color: AppColors.ochre),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   '${video.position}. ${video.title}',
-                  style: Theme.of(context).textTheme.titleSmall,
+                  style: cardThemeOf(context).textTheme.titleSmall,
                 ),
               ),
             ],
@@ -448,7 +450,7 @@ class _QuizContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (quiz.completed) ...[
-              Card(
+              PranaCard(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
@@ -463,7 +465,7 @@ class _QuizContent extends StatelessWidget {
                           children: [
                             Text(
                               context.l10n.quizResult,
-                              style: Theme.of(context).textTheme.titleMedium,
+                              style: cardThemeOf(context).textTheme.titleMedium,
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
@@ -560,9 +562,9 @@ class _QuizQuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final result = question.isCorrect;
-    final colorScheme = Theme.of(context).colorScheme;
+    final colorScheme = cardThemeOf(context).colorScheme;
 
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -575,7 +577,7 @@ class _QuizQuestionCard extends StatelessWidget {
                   child: Text(
                     '${context.l10n.questionShort}${question.position} '
                     '${question.question.trim()}',
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: cardThemeOf(context).textTheme.titleSmall,
                   ),
                 ),
                 if (result != null) ...[
@@ -584,7 +586,7 @@ class _QuizQuestionCard extends StatelessWidget {
                     result
                         ? Icons.check_circle_outline
                         : Icons.cancel_outlined,
-                    color: result ? AppColors.success : colorScheme.error,
+                    color: result ? cardSuccess(context) : cardError(context),
                   ),
                 ],
               ],
@@ -608,8 +610,8 @@ class _QuizQuestionCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 result ? context.l10n.quizCorrect : context.l10n.quizIncorrect,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: result ? AppColors.success : colorScheme.error,
+                style: cardThemeOf(context).textTheme.labelMedium?.copyWith(
+                      color: result ? cardSuccess(context) : cardError(context),
                       fontWeight: FontWeight.w700,
                     ),
               ),
@@ -631,7 +633,7 @@ class _NotesTab extends StatelessWidget {
 
     final service = context.read<AppDependencies>().fileDownloadService;
 
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Column(
@@ -645,9 +647,9 @@ class _NotesTab extends StatelessWidget {
                   remoteUrl: notes[i].url,
                   folder: 'notes',
                 ),
-                leading: const Icon(
+                leading: Icon(
                   Icons.picture_as_pdf_outlined,
-                  color: AppColors.brick,
+                  color: cardAccent(context),
                 ),
               ),
               if (i != notes.length - 1) const Divider(),
@@ -689,7 +691,7 @@ class _CertificateSection extends StatelessWidget {
     final isGenerating = loadedState?.isGeneratingCertificate ?? false;
     final generationError = loadedState?.certificateGenerationError;
 
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -698,15 +700,15 @@ class _CertificateSection extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.workspace_premium_outlined,
-                  color: AppColors.gold,
+                  color: cardAccent(context),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     context.l10n.certificate,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: cardThemeOf(context).textTheme.titleMedium,
                   ),
                 ),
               ],
@@ -721,8 +723,8 @@ class _CertificateSection extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 generationError.userMessage(context),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
+                style: cardThemeOf(context).textTheme.bodySmall?.copyWith(
+                      color: cardThemeOf(context).colorScheme.error,
                     ),
               ),
             ],
@@ -765,11 +767,11 @@ class _CourseCertificateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return PranaCard(
       child: ListTile(
-        leading: const Icon(
+        leading: Icon(
           Icons.workspace_premium_outlined,
-          color: AppColors.gold,
+          color: cardAccent(context),
         ),
         title: Text(context.l10n.certificateReady),
         subtitle: certificate.generatedOn.isEmpty
@@ -803,7 +805,7 @@ class _ChapterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = chapter.quiz.available && chapter.quiz.completed;
-    return Card(
+    return PranaCard(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -814,8 +816,8 @@ class _ChapterCard extends StatelessWidget {
             children: [
               Text(
                 chapter.position.toString().padLeft(2, '0'),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.gold,
+                style: cardThemeOf(context).textTheme.labelMedium?.copyWith(
+                      color: cardAccent(context),
                       fontWeight: FontWeight.w800,
                     ),
               ),
@@ -824,7 +826,7 @@ class _ChapterCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(chapter.title, style: Theme.of(context).textTheme.titleMedium),
+                    Text(chapter.title, style: cardThemeOf(context).textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       context.l10n.chapterContents(
@@ -832,13 +834,13 @@ class _ChapterCard extends StatelessWidget {
                         chapter.quiz.available ? 1 : 0,
                         chapter.notes.length,
                       ),
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: cardThemeOf(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
               ),
               if (completed)
-                const Icon(Icons.check_circle_outline, color: AppColors.success)
+                Icon(Icons.check_circle_outline, color: cardSuccess(context))
               else
                 const Icon(Icons.chevron_right),
             ],

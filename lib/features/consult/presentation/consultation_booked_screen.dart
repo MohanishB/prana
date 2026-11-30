@@ -8,6 +8,8 @@ import '../../../core/widgets/checkout_amount_row.dart';
 import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../data/consult_checkout_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// Shown after "Book now": confirms the booking and opens the schedule page.
 class ConsultationBookedScreen extends StatelessWidget {
@@ -52,7 +54,7 @@ class ConsultationBookedScreen extends StatelessWidget {
                   Center(child: Chip(label: Text(l10n.testOrderBadge))),
                 ],
                 const SizedBox(height: AppSpacing.lg),
-                Card(
+                PranaCard(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
@@ -60,7 +62,7 @@ class ConsultationBookedScreen extends StatelessWidget {
                       children: [
                         Text(
                           l10n.consultationLabel,
-                          style: theme.textTheme.titleSmall,
+                          style: cardThemeOf(context).textTheme.titleSmall,
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(result.title),
@@ -74,7 +76,7 @@ class ConsultationBookedScreen extends StatelessWidget {
                           result.emailSent
                               ? l10n.scheduleEmailSent(result.email)
                               : l10n.scheduleEmailNotSent,
-                          style: theme.textTheme.bodySmall,
+                          style: cardThemeOf(context).textTheme.bodySmall,
                         ),
                       ],
                     ),

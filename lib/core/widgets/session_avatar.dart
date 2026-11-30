@@ -25,7 +25,7 @@ class SessionAvatar extends StatelessWidget {
         return CircleAvatar(
           radius: radius,
           backgroundColor: AppColors.forest,
-          foregroundColor: AppColors.white,
+          foregroundColor: AppColors.ochre,
           backgroundImage:
               photoUrl == null ? null : NetworkImage(photoUrl),
           child: photoUrl == null

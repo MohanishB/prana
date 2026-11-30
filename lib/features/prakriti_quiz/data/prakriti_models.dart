@@ -208,18 +208,3 @@ class PrakritiResult {
     );
   }
 }
-
-/// Answers given so far, kept on the phone so the quiz can be resumed.
-class PrakritiProgress {
-  const PrakritiProgress({
-    required this.versionId,
-    required this.answers,
-    required this.index,
-  });
-
-  final int versionId;
-
-  /// question id -> option id
-  final Map<int, int> answers;
-  final int index;
-}

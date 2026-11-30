@@ -51,7 +51,6 @@ class AppDependencies {
     required this.consultRepository,
     required this.consultCheckoutRepository,
     required this.prakritiRepository,
-    required this.prakritiProgressStore,
     required this.gutResetRepository,
     required this.countryRepository,
     required this.workshopRepository,
@@ -82,7 +81,6 @@ class AppDependencies {
   final ConsultRepository consultRepository;
   final ConsultationCheckoutRepository consultCheckoutRepository;
   final PrakritiRepository prakritiRepository;
-  final PrakritiProgressStore prakritiProgressStore;
   final GutResetRepository gutResetRepository;
   final CountryRepository countryRepository;
   final WorkshopRepository workshopRepository;
@@ -130,7 +128,6 @@ class AppDependencies {
       consultCheckoutRepository:
           ApiConsultationCheckoutRepository(api, sessionManager),
       prakritiRepository: ApiPrakritiRepository(api, sessionManager),
-      prakritiProgressStore: SecurePrakritiProgressStore(secureStorage),
       gutResetRepository:
           ApiGutResetRepository(api, sessionManager, pushTokenService),
       countryRepository: ApiCountryRepository(api),

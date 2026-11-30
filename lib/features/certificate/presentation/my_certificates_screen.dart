@@ -16,6 +16,7 @@ import '../../../core/widgets/prana_picture.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/my_certificates_cubit.dart';
 import '../data/certificate_models.dart';
+import '../../../core/widgets/prana_card.dart';
 
 /// Every certificate generated for the student, newest first. Each row downloads
 /// and opens the PDF and is named after the masterclass.
@@ -85,7 +86,7 @@ class _CertificateRow extends StatelessWidget {
         : parsed == null
             ? raw
             : DateFormat('d MMM y').format(parsed);
-    return Card(
+    return PranaCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: DownloadableFileTile(
         service: context.read<AppDependencies>().fileDownloadService,

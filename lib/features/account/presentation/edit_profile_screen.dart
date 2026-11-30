@@ -411,7 +411,7 @@ class _ProfilePhotoEditor extends StatelessWidget {
               CircleAvatar(
                 radius: AppSizes.avatarLarge / 2,
                 backgroundColor: AppColors.forest,
-                foregroundColor: AppColors.white,
+                foregroundColor: AppColors.ochre,
                 backgroundImage: imageProvider,
                 child: imageProvider == null
                     ? const Icon(Icons.person_outline)

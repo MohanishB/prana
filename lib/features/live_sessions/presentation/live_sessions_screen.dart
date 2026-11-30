@@ -11,6 +11,8 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/live_sessions_cubit.dart';
 import '../data/live_session_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// Account -> Live Q&A sessions: the sessions that are running or still to come,
 /// each with its text, its time and a button that opens the session link in the browser.
@@ -82,7 +84,7 @@ class _SessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final l10n = context.l10n;
     final when = _whenText(session);
     final start = session.start;
@@ -95,7 +97,7 @@ class _SessionCard extends StatelessWidget {
     final opensAt = !live && start != null && now.isBefore(start)
         ? DateFormat('EEE, d MMM · h:mm a').format(start)
         : null;
-    return Card(
+    return PranaCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -106,7 +108,7 @@ class _SessionCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.schedule, color: theme.colorScheme.primary),
+                  Icon(Icons.schedule, color: cardAccent(context)),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(

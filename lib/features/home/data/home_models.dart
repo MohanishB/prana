@@ -26,6 +26,51 @@ class CatalogCurrency {
   }
 }
 
+/// The student's body type (Prakriti), from the quiz.
+class HomeBodyType {
+  const HomeBodyType({required this.code, required this.name});
+
+  final String code;
+  final String name;
+
+  static HomeBodyType? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final json = jsonMap(value);
+    final name = jsonString(json['name']);
+    final code = jsonString(json['code']);
+    if (name.isEmpty && code.isEmpty) return null;
+    return HomeBodyType(code: code, name: name.isEmpty ? code : name);
+  }
+}
+
+/// Today's health tip for the student's body type.
+class HomeTip {
+  const HomeTip({
+    required this.text,
+    required this.category,
+    required this.season,
+    required this.date,
+  });
+
+  final String text;
+  final String category;
+  final String season;
+  final String date;
+
+  static HomeTip? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final json = jsonMap(value);
+    final text = jsonString(json['text']).trim();
+    if (text.isEmpty) return null;
+    return HomeTip(
+      text: text,
+      category: jsonString(json['category']),
+      season: jsonString(json['season']),
+      date: jsonString(json['date']),
+    );
+  }
+}
+
 /// Everything the Home screen needs in one response.
 /// For a guest the "running programs" and "booked masterclasses" lists are empty.
 class HomeData {
@@ -36,6 +81,9 @@ class HomeData {
     required this.bookedCourses,
     required this.masterclasses,
     required this.consultations,
+    this.bodyType,
+    this.tip,
+    this.mantra = '',
   });
 
   final CatalogCurrency currency;
@@ -44,6 +92,11 @@ class HomeData {
   final List<MasterclassCourse> bookedCourses;
   final List<MasterclassOffer> masterclasses;
   final List<ConsultationOffer> consultations;
+
+  /// Null for a guest, or a student who has not taken the quiz yet.
+  final HomeBodyType? bodyType;
+  final HomeTip? tip;
+  final String mantra;
 
   /// Programs the visitor may book now (hides a type that is upcoming/running).
   List<GutResetOffer> get bookableGutReset =>
@@ -61,5 +114,8 @@ class HomeData {
             jsonList(json['masterclasses'], MasterclassOffer.fromJson),
         consultations:
             jsonList(json['consultations'], ConsultationOffer.fromJson),
+        bodyType: HomeBodyType.fromJson(json['body_type']),
+        tip: HomeTip.fromJson(json['tip']),
+        mantra: jsonString(json['mantra']),
       );
 }

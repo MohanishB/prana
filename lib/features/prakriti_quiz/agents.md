@@ -31,14 +31,14 @@ NOT in this step (next step, needs the owner's go-ahead):
 
 ## 3. User flow (app)
 1. Account > Dosha Quiz. A signed-in student with an earlier result sees that result first with "Take the quiz again".
-2. Instructions screen (text from the live version). If unfinished answers are on the phone: "Continue where you stopped" or "Start over".
-3. Questions, one per screen: "Part x of 4 · Question n of 40", Back, progress bar, the part intro card at the first question of each part, the "not sure" tip under the answers. Tapping an answer moves on. Answers are shuffled by the server and the order is not fixed per question.
+2. Instructions screen (text from the live version) with one Start button.
+3. Questions, one per screen: "Part x of 4 · Question n of 40", progress bar (no previous-question button), the part intro card at the first question of each part, the "not sure" tip under the answers. Tapping an answer moves on. Answers are shuffled by the server and the order is not fixed per question.
 4. After the last question: thank-you line + disclaimer (full screen).
 5. The answers are submitted straight away with the student's saved profile (no details form).
 6. Result: three percentage bars, body type name and heading, elements line, description, strengths, watch-outs, food, routine, movement and mind, "What are doshas?", footer note, "Your Prana plan" (plain text), doctors' advice lines + "Book a consultation" (Consult tab), Retake button.
 7. The result email is sent right after the quiz (event `prakriti_result`).
 
-Progress is saved on the phone only (secure storage key `prana_prakriti_progress`). It is dropped when the quiz version changed, when answers no longer match the questions, and when the quiz is finished.
+Answers are NOT saved anywhere until the quiz is finished. There is no "previous question": the top back arrow and Android back show "Your quiz progress so far will be lost." (Stay / Leave); Leave throws the answers away and shows the instructions screen again (from there, back goes to Account). Closing or killing the app mid-quiz means starting again from question 1. Same on the disclaimer screen.
 
 ## 4. Scoring (server side only)
 - Every question has exactly 3 options: one each for Vata (V), Pitta (P), Kapha (K). The app never sees which dosha an option belongs to (option ids are opaque).
@@ -69,6 +69,9 @@ Progress is saved on the phone only (secure storage key `prana_prakriti_progress
 - `prakriti_quiz_option`: question_id, dosha (V/P/K), option_text (unique question + dosha).
 - `prakriti_quiz_result`: version_id, type_code, display_name, title, elements, summary, strengths, watch_outs, food, routine, movement_mind, prana_plan (unique version + type).
 - `student_app_prakriti_results`: attempt_id, student_id (always a real student; older rows with 0 came from the guest period and are not attached to anyone), name/email/phone/country, version_id, version_name, answers_json, points_json, percent_json, type_code, display_name, date_created. Each retake is a new row (history kept).
+- `student_app_prakriti_answers`: one row per answered question of an attempt, saved as text (attempt_id, student_id, question_id, part_no, part_title, question_no, question_text, option_id, option_text, dosha, points), so the admin sees what the student saw even after the quiz is edited. Written in the same transaction as the result.
+- `student_master` (3 columns, migration 014): `prakriti_type_code`, `prakriti_display_name`, `prakriti_taken_at` = copy of the student's latest result, updated on every submit in the same transaction (the results table stays the full history). Empty = never took the quiz. Used later by the daily tips and Home.
+- Admin: Prakriti Quiz > Quiz Results > View = detail page with the student, result and all questions with the chosen answer and dosha (route `prakriti_quiz_result/<attempt_id>`). Results taken before 014 show "answers were not saved".
 - The seed also adds the notification event `prakriti_result` (group "5. Account & engagement", email on, push and inbox off).
 - The old tables (`student_dosha_quiz_result`, old questions) are untouched.
 
@@ -81,7 +84,7 @@ Progress is saved on the phone only (secure storage key `prana_prakriti_progress
 ## 8. Files
 Webservices: `migrations/010_prakriti_quiz.sql`, `models/PrakritiQuizModel.php`, `prakriti/questions.php`, `submit.php`, `my_result.php`, `helpers/MailHelper.php` (full file; also holds the forgot-password methods). Tests: `test/prakriti_quiz_test.php` (sqlite in memory).
 Admin (CI3): `controllers/Prakriti_quiz.php`, `models/Prakriti_quiz_model.php`, `views/prakriti_quiz/*` (view_versions, view_version, edit_question, edit_result_text, view_results, _top, _bottom), routes in `config/routes.php`, sidebar group "Prakriti Quiz" in `views/includes/sidebar.php`.
-App: `lib/features/prakriti_quiz/{data,bloc,presentation}`, route `/prakriti-quiz` (`RouteNames.prakritiQuiz`), `ApiConstants.prakriti*`, `AppDependencies.prakritiRepository` + `prakritiProgressStore`, l10n keys `prakriti*`. The old `features/dosha_quiz` folder, its routes and its dependency are removed. Tests: `test/features/prakriti_quiz/prakriti_quiz_cubit_test.dart`.
+App: `lib/features/prakriti_quiz/{data,bloc,presentation}`, route `/prakriti-quiz` (`RouteNames.prakritiQuiz`), `ApiConstants.prakriti*`, `AppDependencies.prakritiRepository`, l10n keys `prakriti*`. The old `features/dosha_quiz` folder, its routes and its dependency are removed. Tests: `test/features/prakriti_quiz/prakriti_quiz_cubit_test.dart`.
 
 ## 9. Assumptions and decisions
 - Plain text with line breaks everywhere (no HTML) in questions, answers and result texts.

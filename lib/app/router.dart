@@ -228,7 +228,9 @@ final GoRouter appRouter = GoRouter(
                 return BlocProvider(
                   create: (_) => LibraryBloc(deps.libraryRepository)
                     ..add(const LibraryStarted()),
-                  child: const LibraryScreen(),
+                  child: LibraryScreen(
+                    focusRequest: state.uri.queryParameters['focus'] ?? '',
+                  ),
                 );
               },
               routes: [

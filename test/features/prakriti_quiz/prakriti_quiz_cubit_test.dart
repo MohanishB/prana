@@ -111,19 +111,6 @@ class _FakeRepository implements PrakritiRepository {
   }
 }
 
-class _FakeStore implements PrakritiProgressStore {
-  PrakritiProgress? saved;
-
-  @override
-  Future<PrakritiProgress?> read() async => saved;
-
-  @override
-  Future<void> save(PrakritiProgress progress) async => saved = progress;
-
-  @override
-  Future<void> clear() async => saved = null;
-}
-
 Future<void> _answerAll(PrakritiQuizCubit cubit) async {
   cubit.select(101);
   cubit.select(112);
@@ -132,11 +119,10 @@ Future<void> _answerAll(PrakritiQuizCubit cubit) async {
 
 void main() {
   test('a student sees the instructions first', () async {
-    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), _FakeStore());
+    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()));
     await cubit.load();
     expect(cubit.state.phase, PrakritiPhase.welcome);
     expect(cubit.state.total, 3);
-    expect(cubit.state.canResume, isFalse);
   });
 
   test('questions are flattened with their part', () {
@@ -148,9 +134,9 @@ void main() {
   });
 
   test('answering moves on and the last answer opens the disclaimer', () async {
-    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), _FakeStore());
+    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()));
     await cubit.load();
-    await cubit.start();
+    cubit.start();
     expect(cubit.state.phase, PrakritiPhase.question);
     expect(cubit.state.question!.id, 10);
     cubit.select(101);
@@ -162,31 +148,44 @@ void main() {
     expect(cubit.state.answers, {10: 101, 11: 112, 20: 203});
   });
 
-  test('back goes one step and the instructions screen has nowhere to go',
+  test('there is no previous question: back throws the answers away and shows the start page',
       () async {
-    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), _FakeStore());
+    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()));
     await cubit.load();
-    expect(cubit.back(), isFalse);
-    await cubit.start();
+    expect(cubit.hasProgress, isFalse);
+    cubit.start();
+    expect(cubit.hasProgress, isTrue);
     cubit.select(101);
-    expect(cubit.back(), isTrue);
-    expect(cubit.state.index, 0);
-    expect(cubit.state.chosen, 101);
-    expect(cubit.back(), isTrue);
-    expect(cubit.state.phase, PrakritiPhase.welcome);
-    await cubit.start();
-    await _answerAll(cubit);
-    expect(cubit.back(), isTrue);
-    expect(cubit.state.phase, PrakritiPhase.question);
+    cubit.select(112);
     expect(cubit.state.index, 2);
+    cubit.backToStart();
+    expect(cubit.state.phase, PrakritiPhase.welcome);
+    expect(cubit.state.answers, isEmpty);
+    expect(cubit.hasProgress, isFalse);
+    cubit.start();
+    expect(cubit.state.index, 0);
+    expect(cubit.state.chosen, isNull);
+  });
+
+  test('back from the disclaimer also starts again from the start page',
+      () async {
+    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()));
+    await cubit.load();
+    cubit.start();
+    await _answerAll(cubit);
+    expect(cubit.state.phase, PrakritiPhase.closing);
+    expect(cubit.hasProgress, isTrue);
+    cubit.backToStart();
+    expect(cubit.state.phase, PrakritiPhase.welcome);
+    expect(cubit.state.answers, isEmpty);
   });
 
   test('after the disclaimer the answers are submitted and the result shows',
       () async {
     final repo = _FakeRepository(quiz: _quiz(signedIn: true));
-    final cubit = PrakritiQuizCubit(repo, _FakeStore());
+    final cubit = PrakritiQuizCubit(repo);
     await cubit.load();
-    await cubit.start();
+    cubit.start();
     await _answerAll(cubit);
     await cubit.continueFromClosing();
     expect(cubit.state.phase, PrakritiPhase.result);
@@ -199,60 +198,14 @@ void main() {
   test('a saved result is shown first and Retake starts a new quiz', () async {
     final cubit = PrakritiQuizCubit(
       _FakeRepository(quiz: _quiz(signedIn: true), saved: _result()),
-      _FakeStore(),
     );
     await cubit.load();
     expect(cubit.state.phase, PrakritiPhase.result);
-    await cubit.retake();
+    cubit.retake();
     expect(cubit.state.phase, PrakritiPhase.welcome);
-    await cubit.start();
+    cubit.start();
     expect(cubit.state.phase, PrakritiPhase.question);
     expect(cubit.state.answers, isEmpty);
-  });
-
-  test('unfinished answers are saved and can be resumed', () async {
-    final store = _FakeStore();
-    final first = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), store);
-    await first.load();
-    await first.start();
-    first.select(101);
-    expect(store.saved!.answers, {10: 101});
-
-    final second = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), store);
-    await second.load();
-    expect(second.state.canResume, isTrue);
-    second.resume();
-    expect(second.state.index, 1);
-    expect(second.state.answers, {10: 101});
-  });
-
-  test('saved answers from another quiz version are dropped', () async {
-    final store = _FakeStore()
-      ..saved = const PrakritiProgress(
-          versionId: 1, answers: {10: 101}, index: 1);
-    final cubit =
-        PrakritiQuizCubit(_FakeRepository(quiz: _quiz(version: 2)), store);
-    await cubit.load();
-    expect(cubit.state.canResume, isFalse);
-    expect(store.saved, isNull);
-  });
-
-  test('answers that no longer match the quiz are ignored', () async {
-    final store = _FakeStore()
-      ..saved = const PrakritiProgress(
-          versionId: 1, answers: {10: 999, 99: 1}, index: 1);
-    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), store);
-    await cubit.load();
-    expect(cubit.state.canResume, isFalse);
-  });
-
-  test('a finished quiz clears the saved answers', () async {
-    final store = _FakeStore();
-    final cubit = PrakritiQuizCubit(_FakeRepository(quiz: _quiz()), store);
-    await cubit.load();
-    await cubit.start();
-    await _answerAll(cubit);
-    expect(store.saved, isNull);
   });
 
   test('a changed quiz version restarts with a notice', () async {
@@ -263,9 +216,9 @@ void main() {
             errorCode: 'QUIZ_VERSION_CHANGED'),
       ],
     );
-    final cubit = PrakritiQuizCubit(repo, _FakeStore());
+    final cubit = PrakritiQuizCubit(repo);
     await cubit.load();
-    await cubit.start();
+    cubit.start();
     await _answerAll(cubit);
     repo.quiz = _quiz(signedIn: true, version: 2);
     await cubit.continueFromClosing();
@@ -281,9 +234,9 @@ void main() {
       quiz: _quiz(signedIn: true),
       submitErrors: [const AppException(AppErrorType.noInternet)],
     );
-    final cubit = PrakritiQuizCubit(repo, _FakeStore());
+    final cubit = PrakritiQuizCubit(repo);
     await cubit.load();
-    await cubit.start();
+    cubit.start();
     await _answerAll(cubit);
     await cubit.continueFromClosing();
     expect(cubit.state.phase, PrakritiPhase.closing);
@@ -295,7 +248,7 @@ void main() {
 
   test('a failed load can be retried', () async {
     final repo = _FakeRepository(loadError: const AppException(AppErrorType.noInternet));
-    final cubit = PrakritiQuizCubit(repo, _FakeStore());
+    final cubit = PrakritiQuizCubit(repo);
     await cubit.load();
     expect(cubit.state.phase, PrakritiPhase.failed);
     expect(cubit.state.error!.type, AppErrorType.noInternet);
@@ -303,9 +256,9 @@ void main() {
 
   test('submit does nothing while a question is unanswered', () async {
     final repo = _FakeRepository(quiz: _quiz());
-    final cubit = PrakritiQuizCubit(repo, _FakeStore());
+    final cubit = PrakritiQuizCubit(repo);
     await cubit.load();
-    await cubit.start();
+    cubit.start();
     cubit.select(101);
     await cubit.submit();
     expect(repo.submitCalls, 0);

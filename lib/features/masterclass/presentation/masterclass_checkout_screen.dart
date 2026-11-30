@@ -19,6 +19,8 @@ import '../../../core/widgets/responsive_content.dart';
 import '../bloc/masterclass_cart_cubit.dart';
 import '../bloc/masterclass_checkout_cubit.dart';
 import '../data/masterclass_checkout_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// Details, coupon, price summary and "Buy now" for one masterclass or the cart.
 class MasterclassCheckoutScreen extends StatelessWidget {
@@ -219,7 +221,10 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
                   onRemove: _removeCoupon,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                _SummarySection(onRetry: () {
+                _SummarySection(
+                    totalOnly: widget.args.mode == CheckoutMode.single &&
+                        widget.args.courseIds.contains(masterOfMasterclassId),
+                    onRetry: () {
                   context
                       .read<MasterclassCheckoutCubit>()
                       .refresh(email: _email.text);
@@ -273,9 +278,12 @@ class _CouponField extends StatelessWidget {
 }
 
 class _SummarySection extends StatelessWidget {
-  const _SummarySection({required this.onRetry});
+  const _SummarySection({required this.onRetry, this.totalOnly = false});
 
   final VoidCallback onRetry;
+
+  /// Master of Masterclass: course names without prices, and only the total.
+  final bool totalOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +309,7 @@ class _SummarySection extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           );
         }
-        return Card(
+        return PranaCard(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
@@ -312,7 +320,7 @@ class _SummarySection extends StatelessWidget {
                     Expanded(
                       child: Text(
                         l10n.orderSummary,
-                        style: theme.textTheme.titleSmall,
+                        style: cardThemeOf(context).textTheme.titleSmall,
                       ),
                     ),
                     if (state.quoting)
@@ -323,9 +331,11 @@ class _SummarySection extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                for (final item in quote.items) _ItemRow(item: item),
+                for (final item in quote.items)
+                  _ItemRow(item: item, showPrice: !totalOnly),
                 const Divider(height: AppSpacing.lg),
-                CheckoutAmountRow(label: l10n.subtotal, value: quote.subtotal.formatted),
+                if (!totalOnly || quote.hasDiscount)
+                  CheckoutAmountRow(label: l10n.subtotal, value: quote.subtotal.formatted),
                 if (quote.hasDiscount)
                   CheckoutAmountRow(
                     label: l10n.discount,
@@ -341,10 +351,10 @@ class _SummarySection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     quote.email.message,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: cardThemeOf(context).textTheme.bodySmall?.copyWith(
                       color: quote.email.blocked
-                          ? theme.colorScheme.error
-                          : theme.colorScheme.onSurfaceVariant,
+                          ? cardError(context)
+                          : cardMuted(context),
                     ),
                   ),
                 ],
@@ -352,8 +362,8 @@ class _SummarySection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.testModeNotice,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.tertiary,
+                    style: cardThemeOf(context).textTheme.bodySmall?.copyWith(
+                      color: cardAccent(context),
                     ),
                   ),
                 ],
@@ -367,9 +377,10 @@ class _SummarySection extends StatelessWidget {
 }
 
 class _ItemRow extends StatelessWidget {
-  const _ItemRow({required this.item});
+  const _ItemRow({required this.item, this.showPrice = true});
 
   final CheckoutItem item;
+  final bool showPrice;
 
   @override
   Widget build(BuildContext context) {
@@ -389,6 +400,7 @@ class _ItemRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: Text(item.title, style: theme.textTheme.bodyMedium)),
+          if (showPrice) ...[
           const SizedBox(width: AppSpacing.sm),
           Text(
             value,
@@ -396,6 +408,7 @@ class _ItemRow extends StatelessWidget {
                 ? theme.textTheme.bodyMedium
                 : theme.textTheme.bodySmall,
           ),
+          ],
         ],
       ),
     );

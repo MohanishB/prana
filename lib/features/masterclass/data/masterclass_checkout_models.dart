@@ -3,6 +3,10 @@ import '../../../core/models/json_readers.dart';
 import '../../../core/models/money.dart';
 import '../../../core/text/html_plain_text.dart';
 
+/// Master of Masterclass: bought only with "Buy now" (never in the cart), and its
+/// checkout shows the total only (no price per course).
+const int masterOfMasterclassId = 12;
+
 /// Single course buy, or the cart.
 enum CheckoutMode {
   single,

@@ -15,6 +15,8 @@ import '../../auth/bloc/auth_bloc.dart';
 import '../../notifications/presentation/push_off_note.dart';
 import '../bloc/account_profile_cubit.dart';
 import '../data/account_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -41,13 +43,13 @@ class AccountScreen extends StatelessWidget {
                   BlocBuilder<AccountProfileCubit, AccountProfileState>(
                   builder: (context, state) {
                     return switch (state) {
-                      AccountProfileLoading() => const Card(
+                      AccountProfileLoading() => const PranaCard(
                           child: Padding(
                             padding: EdgeInsets.all(AppSpacing.xl),
                             child: Center(child: CircularProgressIndicator()),
                           ),
                         ),
-                      AccountProfileFailure(:final error) => Card(
+                      AccountProfileFailure(:final error) => PranaCard(
                           child: ListTile(
                             contentPadding:
                                 const EdgeInsets.all(AppSpacing.md),
@@ -127,7 +129,7 @@ class AccountScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Card(
+                PranaCard(
                   child: SwitchListTile(
                     title: Text(l10n.darkMode),
                     subtitle: Text(l10n.darkModeDescription),
@@ -144,7 +146,7 @@ class AccountScreen extends StatelessWidget {
                     ),
                     child: Text(
                       l10n.signOut,
-                      style: const TextStyle(color: AppColors.brick),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
                     ),
                   ),
                 ],
@@ -169,7 +171,7 @@ class _GuestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -179,8 +181,6 @@ class _GuestCard extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(
                 radius: AppSizes.avatarSmall / 2,
-                backgroundColor: AppColors.forest,
-                foregroundColor: AppColors.white,
                 child: Icon(Icons.person_outline),
               ),
               title: Text(l10n.guestAccountTitle),
@@ -207,13 +207,11 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photoUrl = profile.photoUrl;
-    return Card(
+    return PranaCard(
       child: ListTile(
         contentPadding: const EdgeInsets.all(AppSpacing.md),
         leading: CircleAvatar(
           radius: AppSizes.avatarSmall / 2,
-          backgroundColor: AppColors.forest,
-          foregroundColor: AppColors.white,
           backgroundImage:
               photoUrl == null ? null : NetworkImage(photoUrl),
           child: photoUrl == null ? const Icon(Icons.person_outline) : null,
@@ -252,7 +250,7 @@ class _AccountGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return PranaCard(
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[

@@ -38,8 +38,8 @@ class PranaShell extends StatelessWidget {
               l10n.consult,
             ),
             _NavEntry(
-              Icons.video_library_outlined,
-              Icons.video_library,
+              Icons.spa_outlined,
+              Icons.spa,
               l10n.library,
             ),
             _NavEntry(Icons.person_outline, Icons.person, l10n.account),

@@ -11,6 +11,8 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../data/gut_reset_order_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// Shown after "Book now" for a Gut Reset: when it starts (3-day) or how to
 /// start it (7-day), and, for a new student, the sign-in details.
@@ -61,13 +63,13 @@ class GutResetBookedScreen extends StatelessWidget {
                   Center(child: Chip(label: Text(l10n.testOrderBadge))),
                 ],
                 const SizedBox(height: AppSpacing.lg),
-                Card(
+                PranaCard(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(result.title, style: theme.textTheme.titleSmall),
+                        Text(result.title, style: cardThemeOf(context).textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.xs),
                         Text(l10n.programDays(result.days)),
                         const Divider(height: AppSpacing.lg),
@@ -81,7 +83,7 @@ class GutResetBookedScreen extends StatelessWidget {
                 ),
                 if (guest) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Card(
+                  PranaCard(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: result.newStudent && password != null
@@ -89,7 +91,7 @@ class GutResetBookedScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(l10n.newAccountTitle,
-                                    style: theme.textTheme.titleSmall),
+                                    style: cardThemeOf(context).textTheme.titleSmall),
                                 const SizedBox(height: AppSpacing.xs),
                                 SelectableText(
                                   l10n.newAccountBody(result.email, password),

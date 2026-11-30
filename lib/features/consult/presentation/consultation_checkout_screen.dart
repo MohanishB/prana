@@ -18,6 +18,8 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/consultation_checkout_cubit.dart';
 import '../data/consult_checkout_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// Details, coupon, price and "Book now" for one consultation.
 class ConsultationCheckoutScreen extends StatelessWidget {
@@ -290,7 +292,7 @@ class _SummarySection extends StatelessWidget {
             child: Center(child: CircularProgressIndicator()),
           );
         }
-        return Card(
+        return PranaCard(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
@@ -301,7 +303,7 @@ class _SummarySection extends StatelessWidget {
                     Expanded(
                       child: Text(
                         l10n.orderSummary,
-                        style: theme.textTheme.titleSmall,
+                        style: cardThemeOf(context).textTheme.titleSmall,
                       ),
                     ),
                     if (state.quoting)
@@ -331,8 +333,8 @@ class _SummarySection extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.testModeNotice,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.tertiary,
+                    style: cardThemeOf(context).textTheme.bodySmall?.copyWith(
+                      color: cardAccent(context),
                     ),
                   ),
                 ],

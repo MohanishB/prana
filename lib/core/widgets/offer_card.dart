@@ -4,6 +4,8 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import 'prana_picture.dart';
+import 'prana_card.dart';
+import '../theme/card_scope.dart';
 
 /// Section title row used on Home and the tabs (same look as "Keep going").
 class SectionHeader extends StatelessWidget {
@@ -40,6 +42,7 @@ class OfferCard extends StatelessWidget {
     required this.subtitle,
     required this.price,
     required this.onTap,
+    this.headline = '',
     this.imageUrl,
     super.key,
   });
@@ -49,14 +52,17 @@ class OfferCard extends StatelessWidget {
   final String price;
   final VoidCallback onTap;
 
+  /// One line under the title (admin: "App headline"); skipped when empty.
+  final String headline;
+
   /// The picture of the item. Without it (or if it cannot be loaded) the Prana
   /// logo is shown instead.
   final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
+    final theme = cardThemeOf(context);
+    return PranaCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
@@ -76,13 +82,25 @@ class OfferCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: theme.textTheme.titleSmall),
+                    Text(
+                      title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (headline.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        headline,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     if (subtitle.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
                         subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
                       ),
                     ],

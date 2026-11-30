@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_names.dart';
+import '../../../core/bloc/catalog_refresh_cubit.dart';
 import '../../../core/errors/app_error_localization.dart';
 import '../../../core/localization/app_localizations_x.dart';
 import '../../../core/services/dependencies.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../../core/widgets/prana_app_bar.dart';
@@ -26,10 +29,7 @@ class PrakritiQuizScreen extends StatelessWidget {
     }
     final deps = context.read<AppDependencies>();
     return BlocProvider(
-      create: (_) => PrakritiQuizCubit(
-        deps.prakritiRepository,
-        deps.prakritiProgressStore,
-      )..load(),
+      create: (_) => PrakritiQuizCubit(deps.prakritiRepository)..load(),
       child: const _QuizBody(),
     );
   }
@@ -81,18 +81,46 @@ class _QuizBody extends StatefulWidget {
 }
 
 class _QuizBodyState extends State<_QuizBody> {
-  /// Back goes one step inside the quiz; from the instructions or the result
-  /// it leaves the quiz for My account.
-  void _onBack() {
-    if (!context.read<PrakritiQuizCubit>().back()) {
+  /// The quiz has no "previous question". While answering, back asks first and
+  /// then throws the answers away and shows the start page; from the start page
+  /// (or the result) it leaves the quiz for My account.
+  Future<void> _onBack() async {
+    final cubit = context.read<PrakritiQuizCubit>();
+    if (!cubit.hasProgress) {
       context.goNamed(RouteNames.account);
+      return;
     }
+    final l10n = context.l10n;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.prakritiLeaveTitle),
+        content: Text(l10n.prakritiLeaveBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.prakritiLeaveStay),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.prakritiLeaveConfirm),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && mounted) cubit.backToStart();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<PrakritiQuizCubit, PrakritiQuizState>(
+    // A new result changes the body type and daily tip on Home: reload Home.
+    return BlocListener<PrakritiQuizCubit, PrakritiQuizState>(
+      listenWhen: (previous, current) =>
+          previous.phase != PrakritiPhase.result &&
+          current.phase == PrakritiPhase.result,
+      listener: (context, _) => context.read<CatalogRefreshCubit>().refresh(),
+      child: BlocBuilder<PrakritiQuizCubit, PrakritiQuizState>(
         builder: (context, state) {
           return PopScope(
             canPop: false,
@@ -110,6 +138,7 @@ class _QuizBodyState extends State<_QuizBody> {
             ),
           );
         },
+      ),
     );
   }
 
@@ -173,6 +202,8 @@ class _QuizBodyState extends State<_QuizBody> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final quiz = state.quiz!;
+    final tips = _tipsOf(quiz.introText);
+    final minutes = (state.total * 9 / 60).ceil().clamp(1, 99);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -183,11 +214,91 @@ class _QuizBodyState extends State<_QuizBody> {
           ),
           const SizedBox(height: AppSpacing.md),
         ],
-        Text(l10n.doshaQuiz, style: theme.textTheme.headlineSmall),
+        _QuizHero(
+          icon: Icons.spa,
+          label: l10n.prakritiHeroLabel,
+          title: l10n.prakritiHeroTitle,
+          line: l10n.prakritiHeroLine,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _QuizCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.prakritiBeforeStart,
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (tips != null)
+                for (var i = 0; i < tips.length; i++)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i == tips.length - 1 ? 0 : AppSpacing.sm,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          const [
+                            Icons.calendar_month_outlined,
+                            Icons.history,
+                            Icons.check_circle_outline,
+                            Icons.favorite_border,
+                          ][i % 4],
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            tips[i],
+                            style: theme.textTheme.bodyMedium
+                                ?.copyWith(height: 1.45),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+              else
+                Text(
+                  quiz.introText,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: AppSpacing.sm),
-        Text(quiz.introText, style: theme.textTheme.bodyLarge),
+        Row(
+          children: [
+            _Fact(value: '${quiz.partCount}', label: l10n.prakritiFactParts),
+            const SizedBox(width: AppSpacing.sm),
+            _Fact(
+              value: '${state.total}',
+              label: l10n.prakritiFactQuestions,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            _Fact(value: '~$minutes', label: l10n.prakritiFactMinutes),
+          ],
+        ),
       ],
     );
+  }
+
+  /// The admin's intro text as 2 to 4 short tips (one per sentence), or null
+  /// when it does not split cleanly (then it is shown as one paragraph).
+  List<String>? _tipsOf(String text) {
+    final parts = text
+        .trim()
+        .split(RegExp(r'(?<=[.!?])\s+'))
+        .map((p) => p.trim())
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.length < 2 || parts.length > 5) return null;
+    if (parts.any((p) => p.length > 200)) return null;
+    // Tip 1 is usually "This quiz reveals ..." (shown in the top card already).
+    return parts.length > 3 ? parts.sublist(1) : parts;
   }
 
   Widget _question(BuildContext context, PrakritiQuizState state) {
@@ -197,36 +308,78 @@ class _QuizBodyState extends State<_QuizBody> {
     final q = state.question;
     if (q == null) return const SizedBox.shrink();
     final chosen = state.chosen;
+    final muted = theme.colorScheme.onSurfaceVariant;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.prakritiProgress(
-              q.partNo, quiz.partCount, state.index + 1, state.total),
-          style: theme.textTheme.labelLarge
-              ?.copyWith(color: theme.colorScheme.primary),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.prakritiPartOf(q.partNo, quiz.partCount),
+              style: theme.textTheme.labelMedium?.copyWith(color: muted),
+            ),
+            Text(
+              l10n.prakritiQuestionOf(state.index + 1, state.total),
+              style: theme.textTheme.labelMedium?.copyWith(color: muted),
+            ),
+          ],
         ),
         if (q.firstInPart) ...[
           const SizedBox(height: AppSpacing.sm),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(q.partTitle, style: theme.textTheme.titleSmall),
-                  if (q.partIntro.trim().isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(q.partIntro, style: theme.textTheme.bodyMedium),
-                  ],
-                ],
-              ),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: theme.brightness == Brightness.dark
+                  ? AppColors.darkSurface2
+                  : AppColors.card2,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primary,
+                  ),
+                  child: Icon(
+                    Icons.spa,
+                    size: 16,
+                    color: theme.colorScheme.onPrimary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        q.partTitle,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (q.partIntro.trim().isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(q.partIntro, style: theme.textTheme.bodySmall),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
-        Text(q.text, style: theme.textTheme.titleLarge),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sm),
+        _QuizCard(
+          child: Text(
+            q.text,
+            style: theme.textTheme.titleLarge?.copyWith(height: 1.35),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         for (final option in q.options) ...[
           _OptionTile(
             label: option.text,
@@ -237,10 +390,19 @@ class _QuizBodyState extends State<_QuizBody> {
         ],
         if (quiz.notSureTip.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            quiz.notSureTip,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.outline),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.info_outline, size: 18, color: muted),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  quiz.notSureTip,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: muted, height: 1.45),
+                ),
+              ),
+            ],
           ),
         ],
       ],
@@ -253,17 +415,17 @@ class _QuizBodyState extends State<_QuizBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          quiz.finalScreenText,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge,
+        _QuizHero(
+          icon: Icons.check,
+          label: context.l10n.prakritiClosingTitle.toUpperCase(),
+          title: quiz.finalScreenText,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          quiz.disclaimerText,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium,
+        const SizedBox(height: AppSpacing.md),
+        _QuizCard(
+          child: Text(
+            quiz.disclaimerText,
+            style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+          ),
         ),
         if (state.submitError != null) ...[
           const SizedBox(height: AppSpacing.md),
@@ -294,21 +456,10 @@ class _QuizBodyState extends State<_QuizBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (state.canResume) ...[
-              FilledButton(
-                onPressed: cubit.resume,
-                child: Text(l10n.prakritiResume),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              OutlinedButton(
-                onPressed: cubit.start,
-                child: Text(l10n.prakritiStartOver),
-              ),
-            ] else
-              FilledButton(
-                onPressed: state.total == 0 ? null : cubit.start,
-                child: Text(l10n.prakritiStart),
-              ),
+            FilledButton(
+              onPressed: state.total == 0 ? null : cubit.start,
+              child: Text(l10n.prakritiStart),
+            ),
           ],
         );
       case PrakritiPhase.closing:
@@ -346,20 +497,24 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
     return Material(
       color: selected
-          ? scheme.primaryContainer.withValues(alpha: 0.35)
-          : scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+          ? (dark ? AppColors.darkSurface2 : AppColors.card2)
+          : (dark ? AppColors.darkSurface : AppColors.card),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         side: BorderSide(
-          color: selected ? scheme.primary : scheme.outlineVariant,
+          color: selected
+              ? scheme.primary
+              : (dark ? AppColors.darkSurface2 : AppColors.line),
           width: selected ? 1.5 : 1,
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -368,14 +523,163 @@ class _OptionTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? scheme.primary : scheme.outline,
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? scheme.primary : Colors.transparent,
+                  border: Border.all(
+                    color: selected ? scheme.primary : AppColors.sage,
+                    width: 1.5,
+                  ),
+                ),
+                child: selected
+                    ? Icon(Icons.check, size: 14, color: scheme.onPrimary)
+                    : null,
               ),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(label)),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    height: 1.4,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Green top card used on the start and closing pages.
+class _QuizHero extends StatelessWidget {
+  const _QuizHero({
+    required this.icon,
+    required this.label,
+    required this.title,
+    this.line = '',
+  });
+
+  final IconData icon;
+  final String label;
+  final String title;
+  final String line;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        gradient: const LinearGradient(
+          colors: [AppColors.forest2, AppColors.forest],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.whiteOverlay,
+            ),
+            child: Icon(icon, color: AppColors.white),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            label.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: AppColors.sage,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.4,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: AppColors.white,
+              fontWeight: FontWeight.w700,
+              height: 1.3,
+            ),
+          ),
+          if (line.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              line,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.line,
+                height: 1.45,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _QuizCard extends StatelessWidget {
+  const _QuizCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: dark ? AppColors.darkSurface : AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(
+          color: dark ? AppColors.darkSurface2 : AppColors.line,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: dark ? AppColors.darkSurface2 : AppColors.card2,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Text(label, style: theme.textTheme.bodySmall),
+          ],
         ),
       ),
     );

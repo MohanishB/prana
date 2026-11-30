@@ -11,6 +11,7 @@ import '../../../core/widgets/app_error_view.dart';
 import '../../../core/widgets/offer_card.dart';
 import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
+import '../../../core/widgets/workshop_section_header.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../gut_reset/bloc/gut_reset_offers_cubit.dart';
 import '../../workshops/presentation/workshop_list.dart';
@@ -18,6 +19,8 @@ import '../bloc/masterclass_cubit.dart';
 import '../bloc/masterclass_offers_cubit.dart';
 import '../data/masterclass_models.dart';
 import 'widgets/cart_action_button.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 class MasterclassScreen extends StatelessWidget {
   const MasterclassScreen({super.key});
@@ -70,7 +73,7 @@ class MasterclassScreen extends StatelessWidget {
   }
 }
 
-/// Workshops tab: the student's programs (logged in), then programs to book.
+/// Workshops tab: ongoing or future programs, then programs to book, then completed ones.
 class _WorkshopsSection extends StatelessWidget {
   const _WorkshopsSection({required this.guest});
   final bool guest;
@@ -78,11 +81,7 @@ class _WorkshopsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!guest) const WorkshopList(),
-        BlocBuilder<GutResetOffersCubit, GutResetOffersState>(
+    final book = BlocBuilder<GutResetOffersCubit, GutResetOffersState>(
           builder: (context, state) {
             final offers = state.bookable;
             if (offers.isEmpty) {
@@ -109,19 +108,23 @@ class _WorkshopsSection extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SectionHeader(
+                WorkshopSectionHeader(
                   title: guest
                       ? l10n.programsYouCanBook
-                      : l10n.bookAnotherProgram,
+                      : l10n.workshopsBookHeading,
+                  icon: Icons.add_circle_outline,
+                  topGap: guest ? 0 : AppSpacing.sm,
                 ),
-                const SizedBox(height: AppSpacing.xs),
                 CardColumn(
                   children: [
                     for (final offer in offers)
                       OfferCard(
                         imageUrl: offer.imageUrl,
                         title: offer.title,
-                        subtitle: offer.cardText,
+                        headline: offer.headline,
+                        subtitle: offer.description.isNotEmpty
+                            ? offer.description
+                            : offer.cardText,
                         price: offer.price.formatted,
                         onTap: () => context.pushNamed(
                           RouteNames.programOffer,
@@ -134,8 +137,21 @@ class _WorkshopsSection extends StatelessWidget {
               ],
             );
           },
-        ),
-      ],
+    );
+
+    // Guests: only programs to book. Students: ongoing or future workshops,
+    // then "Book a program", then completed ones.
+    if (guest) return book;
+    return WorkshopList(
+      builder: (context, ongoing, completed) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ongoing,
+          book,
+          const SizedBox(height: AppSpacing.md),
+          completed,
+        ],
+      ),
     );
   }
 }
@@ -180,20 +196,23 @@ class _MasterclassesSection extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpacing.lg),
-                SectionHeader(
+                WorkshopSectionHeader(
                   title: guest
                       ? l10n.masterclassesYouCanBook
                       : l10n.availableToBook,
+                  icon: Icons.add_circle_outline,
+                  topGap: guest ? 0 : AppSpacing.lg,
                 ),
-                const SizedBox(height: AppSpacing.xs),
                 CardColumn(
                   children: [
                     for (final offer in offers)
                       OfferCard(
                         imageUrl: offer.thumbnailUrl,
                         title: offer.title,
-                        subtitle: offer.cardText,
+                        headline: offer.headline,
+                        subtitle: offer.description.isNotEmpty
+                            ? offer.description
+                            : offer.cardText,
                         price: offer.price.formatted,
                         onTap: () => context.pushNamed(
                           RouteNames.masterclassOffer,
@@ -242,7 +261,13 @@ class _Masterclasses extends StatelessWidget {
       );
     }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // same heading band as "Your workshops" on the Workshops tab
+        WorkshopSectionHeader(
+          title: l10n.yourMasterclasses,
+          icon: Icons.play_circle_outline,
+        ),
         for (var i = 0; i < state.courses.length; i++) ...[
           _CourseCard(
             course: state.courses[i],
@@ -273,7 +298,7 @@ class _CourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final progress = course.progressPercent.clamp(0, 100) / 100;
-    return Card(
+    return PranaCard(
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -289,12 +314,12 @@ class _CourseCard extends StatelessWidget {
                       value: progress,
                       strokeWidth: AppSizes.progressStroke,
                       backgroundColor:
-                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                          cardThemeOf(context).colorScheme.surfaceContainerHighest,
                     ),
                     Center(
                       child: Text(
                         '${course.progressPercent}%',
-                        style: Theme.of(context).textTheme.labelLarge,
+                        style: cardThemeOf(context).textTheme.labelLarge,
                       ),
                     ),
                   ],
@@ -306,14 +331,14 @@ class _CourseCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(course.title,
-                        style: Theme.of(context).textTheme.titleMedium),
+                        style: cardThemeOf(context).textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       l10n.chapterProgress(
                         course.completedChapters,
                         course.totalChapters,
                       ),
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: cardThemeOf(context).textTheme.bodySmall,
                     ),
                     if (course.shortDescription.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
@@ -321,7 +346,7 @@ class _CourseCard extends StatelessWidget {
                         course.shortDescription,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: cardThemeOf(context).textTheme.bodySmall,
                       ),
                     ],
                     if (course.certificateGenerated) ...[

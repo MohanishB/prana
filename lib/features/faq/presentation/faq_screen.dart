@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/app_error_localization.dart';
 import '../../../core/localization/app_localizations_x.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -12,6 +11,8 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/faq_cubit.dart';
 import '../data/faq_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 class FaqScreen extends StatelessWidget {
   const FaqScreen({super.key});
@@ -196,10 +197,10 @@ class _FaqCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final colors = theme.colorScheme;
 
-    return Card(
+    return PranaCard(
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(
@@ -271,18 +272,16 @@ class _ContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = cardThemeOf(context);
     final colors = theme.colorScheme;
 
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
-              backgroundColor: AppColors.successContainer,
-              foregroundColor: AppColors.forest,
               child: const Icon(Icons.support_agent_outlined),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -316,7 +315,7 @@ class _EmptyFaq extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
@@ -329,7 +328,7 @@ class _EmptyFaq extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
+              style: cardThemeOf(context).textTheme.bodyLarge,
             ),
           ],
         ),
@@ -349,7 +348,7 @@ class _FaqError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return PranaCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(

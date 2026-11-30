@@ -33,8 +33,10 @@ class WorkshopListCubit extends Cubit<WorkshopListState> {
  }
 }
 class WorkshopDetailState {
- const WorkshopDetailState({this.loading=false,this.starting=false,this.detail,this.error});
+ const WorkshopDetailState({this.loading=false,this.starting=false,this.pausing=false,this.detail,this.error});
  final bool loading,starting;
+ /// A pause or resume request is running.
+ final bool pausing;
  final WorkshopDetail? detail;
  final String? error;
 }
@@ -56,12 +58,33 @@ class WorkshopDetailCubit extends Cubit<WorkshopDetailState> {
    emit(WorkshopDetailState(detail:await repository.getDetail(bookingId)));
   }catch(e){emit(WorkshopDetailState(detail:state.detail,error:e.toString()));}
  }
+ /// Pauses the 7 Day program, then reloads it.
+ Future<void> pauseProgram()=>_changePause(repository.pauseProgram);
+ /// Resumes a paused program, then reloads it.
+ Future<void> resumeProgram()=>_changePause(repository.resumeProgram);
+ Future<void> _changePause(Future<void> Function(int bookingId) action) async {
+  if(state.pausing||state.detail==null)return;
+  emit(WorkshopDetailState(pausing:true,detail:state.detail));
+  try{
+   await action(bookingId);
+   emit(WorkshopDetailState(detail:await repository.getDetail(bookingId)));
+  }catch(e){emit(WorkshopDetailState(detail:state.detail,error:e.toString()));}
+ }
 }
 class WorkshopVideoState {
- const WorkshopVideoState({this.loading=false,this.submitting=false,this.video,this.error,this.marked=false});
- final bool loading,submitting,marked;
+ const WorkshopVideoState({this.loading=false,this.submitting=false,this.video,this.error,this.marked=false,
+  this.reviewSubmitted=false,this.reviewSaving=false,this.reviewOpen=false,this.reviewPrompt=0});
+ final bool loading,submitting,marked,reviewSubmitted,reviewSaving,reviewOpen;
  final WorkshopVideo? video;
  final String? error;
+ /// Goes up by one every time the review popup should open.
+ final int reviewPrompt;
+ WorkshopVideoState copyWith({bool? loading,bool? submitting,WorkshopVideo? video,String? error,bool clearError=false,bool? marked,
+  bool? reviewSubmitted,bool? reviewSaving,bool? reviewOpen,int? reviewPrompt}) => WorkshopVideoState(
+  loading:loading??this.loading,submitting:submitting??this.submitting,video:video??this.video,
+  error:clearError?null:(error??this.error),marked:marked??this.marked,
+  reviewSubmitted:reviewSubmitted??this.reviewSubmitted,reviewSaving:reviewSaving??this.reviewSaving,
+  reviewOpen:reviewOpen??this.reviewOpen,reviewPrompt:reviewPrompt??this.reviewPrompt);
 }
 class WorkshopVideoCubit extends Cubit<WorkshopVideoState> {
  WorkshopVideoCubit(this.repository,this.itemId):super(const WorkshopVideoState());
@@ -69,14 +92,38 @@ class WorkshopVideoCubit extends Cubit<WorkshopVideoState> {
  final int itemId;
  Future<void> load() async {
   emit(const WorkshopVideoState(loading:true));
-  try{emit(WorkshopVideoState(video:await repository.getDayVideo(itemId)));}
+  try{
+   final video=await repository.getDayVideo(itemId);
+   emit(WorkshopVideoState(video:video,marked:video.finished,reviewSubmitted:video.reviewSubmitted));
+  }
   catch(e){emit(WorkshopVideoState(error:e.toString()));}
  }
+ /// "Mark day as done": saved first, then the review popup opens.
  Future<void> markDone() async {
   if(state.submitting||state.marked||state.video==null)return;
-  emit(WorkshopVideoState(video:state.video,submitting:true));
+  emit(state.copyWith(submitting:true,clearError:true));
   try{await repository.markDayDone(itemId);
-    emit(WorkshopVideoState(video:state.video,marked:true));
-  }catch(e){emit(WorkshopVideoState(video:state.video,error:e.toString()));}
+    emit(state.copyWith(submitting:false,marked:true));
+    requestReview();
+  }catch(e){emit(state.copyWith(submitting:false,error:e.toString()));}
+ }
+ /// Opens the review popup (after Mark as done, when the video ends, or from "Submit your review").
+ /// Nothing happens once a review was submitted or while the popup is already open.
+ void requestReview(){
+  if(state.video==null||state.reviewSubmitted||state.reviewOpen)return;
+  emit(state.copyWith(reviewOpen:true,reviewPrompt:state.reviewPrompt+1,clearError:true));
+ }
+ void reviewClosed(){
+  if(!isClosed&&state.reviewOpen)emit(state.copyWith(reviewOpen:false));
+ }
+ Future<void> submitReview(String text) async {
+  final clean=text.trim();
+  if(clean.isEmpty||state.reviewSaving||state.reviewSubmitted||state.video==null)return;
+  emit(state.copyWith(reviewSaving:true,clearError:true));
+  try{
+   await repository.submitReview(itemId,clean);
+   // the backend marks the day done while it is open, so the day is done now
+   emit(state.copyWith(reviewSaving:false,reviewSubmitted:true,marked:true));
+  }catch(e){emit(state.copyWith(reviewSaving:false,error:e.toString()));}
  }
 }

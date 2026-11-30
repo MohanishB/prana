@@ -16,6 +16,8 @@ import '../../../core/widgets/prana_app_bar.dart';
 import '../../../core/widgets/responsive_content.dart';
 import '../bloc/gut_reset_checkout_cubit.dart';
 import '../data/gut_reset_models.dart';
+import '../../../core/widgets/prana_card.dart';
+import '../../../core/theme/card_scope.dart';
 
 /// A guest's details (name, email, country, mobile) before "Book now" for a
 /// Gut Reset. A new email gets a student account, as for masterclasses.
@@ -135,14 +137,14 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Card(
+                PranaCard(
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(l10n.orderSummary,
-                            style: theme.textTheme.titleSmall),
+                            style: cardThemeOf(context).textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.sm),
                         CheckoutAmountRow(
                           label: offer.title,
@@ -151,8 +153,8 @@ class _CheckoutBodyState extends State<_CheckoutBody> {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           l10n.testModeNotice,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: theme.colorScheme.primary),
+                          style: cardThemeOf(context).textTheme.bodySmall
+                              ?.copyWith(color: cardAccent(context)),
                         ),
                       ],
                     ),
